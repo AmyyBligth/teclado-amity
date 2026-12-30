@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="sticker_provider_authority" translatable="false">br.teclado.resposta.figurinhas</string>
+    <string name="resposta_mode_close" translatable="false">Próximos</string>
+    <string name="resposta_mode_clients" translatable="false">Clientes</string>
+    <string name="resposta_mode_description" translatable="false">Modo %s, toque para trocar</string>
+    <string name="resposta_reply" translatable="false">Responder</string>
+    <string name="resposta_working" translatable="false">Escrevendo…</string>
+    <string name="resposta_again" translatable="false">Outra resposta</string>
+    <string name="resposta_undo" translatable="false">Desfazer</string>
+    <string name="resposta_copy_first" translatable="false">Copie a mensagem primeiro</string>
+    <string name="resposta_sensitive" translatable="false">Isso parece senha ou dado privado, não vou usar</string>
+    <string name="resposta_failed" translatable="false">Não consegui responder, tente de novo</string>
+    <string name="stickers" translatable="false">Figurinhas e GIFs</string>
+    <string name="stickers_hint" translatable="false">Toque em Adicionar e escolha GIFs ou imagens do celular. Também dá para compartilhar uma imagem com o teclado.</string>
+    <string name="stickers_back" translatable="false">ABC</string>
+    <string name="stickers_add" translatable="false">Adicionar</string>
+    <string name="stickers_remove" translatable="false">Tocar para remover</string>
+    <string name="stickers_not_accepted" translatable="false">Este app não aceita figurinha pelo teclado</string>
+    <string name="stickers_partly_added" translatable="false">Adicionei %1$d de %2$d. As outras são grandes demais ou não abriram</string>
+    <plurals name="stickers_added" translatable="false">
+        <item quantity="one">%d figurinha adicionada</item>
+        <item quantity="other">%d figurinhas adicionadas</item>
+    </plurals>
+    <string name="writing_title" translatable="false">Minha escrita</string>
+    <string name="writing_learn" translatable="false">Aprender com o que eu envio</string>
+    <string name="writing_learn_summary" translatable="false">Guarda só neste celular as mensagens enviadas em apps de conversa. Pula senha, código, documento, link e o modo anônimo</string>
+    <string name="writing_clear" translatable="false">Apagar tudo</string>
+    <string name="writing_clear_confirm" translatable="false">Apagar todas as mensagens guardadas?</string>
+    <string name="writing_empty" translatable="false">Nenhuma mensagem guardada ainda</string>
+    <string name="writing_count" translatable="false">%d mensagens guardadas. Toque em uma para apagar</string>
+    <string name="writing_remove_one" translatable="false">Apagar esta mensagem?</string>
+    <string name="background_darken" translatable="false">Escurecer a imagem de fundo</string>
+    <string name="background_position" translatable="false">Altura da imagem de fundo</string>
+    <string name="lift_app" translatable="false">Subir a caixa de mensagem</string>
+    <string name="lift_app_summary" translatable="false">Aumente se o teclado cobrir a caixa onde você escreve</string>
+    <string name="theme_name_roxo" translatable="false">Roxo</string>
+    <string name="translate" translatable="false">Tradutor</string>
+    <string name="translate_written" translatable="false">Traduzir o que eu escrevi para:</string>
+    <string name="translate_copied" translatable="false">Ler em português o que copiei</string>
+    <string name="translate_result" translatable="false">Mensagem copiada, em português:</string>
+    <string name="translate_working" translatable="false">Traduzindo…</string>
+    <string name="translate_write_first" translatable="false">Escreva a mensagem primeiro</string>
+    <string name="ai_title" translatable="false">Resposta com IA</string>
+    <string name="ai_summary" translatable="false">Chave, modelo e exemplos de mensagens minhas</string>
+    <string name="ai_warning" translatable="false">Atenção: no nível grátis, o Google pode usar os textos enviados e pessoas de lá podem ler. Não use com conversa íntima, senha ou dinheiro.</string>
+    <string name="ai_what_is_sent" translatable="false">Só vai para o Google quando você toca em Responder ou em uma tradução: a mensagem copiada, a conversa da tela (se você ligar em Ler a conversa) ou o texto a traduzir. Em Responder vão junto os exemplos abaixo. Senha, documento, telefone e e-mail são escondidos antes, mas isso pode falhar.</string>
+    <string name="ai_key" translatable="false">Chave da API do Gemini</string>
+    <string name="ai_key_none" translatable="false">Nenhuma. Toque para colar a sua</string>
+    <string name="ai_key_saved" translatable="false">Guardada e criptografada neste celular. Toque para trocar</string>
+    <string name="ai_key_help" translatable="false">Cole aqui a chave do Google AI Studio. Ela não aparece de novo depois de salva.</string>
+    <string name="ai_key_delete" translatable="false">Apagar</string>
+    <string name="ai_key_failed" translatable="false">Não consegui guardar a chave</string>
+    <string name="ai_get_key" translatable="false">Criar chave grátis</string>
+    <string name="ai_get_key_summary" translatable="false">Abre o Google AI Studio no navegador</string>
+    <string name="ai_model" translatable="false">Modelo</string>
+    <string name="ai_model_35_lite" translatable="false">Gemini 3.5 Flash-Lite (recomendado)</string>
+    <string name="ai_model_31_lite" translatable="false">Gemini 3.1 Flash-Lite</string>
+    <string name="ai_model_36" translatable="false">Gemini 3.6 Flash</string>
+    <string name="ai_model_38" translatable="false">Gemini 3.8 Flash (poucas por dia)</string>
+    <string name="ai_model_helium" translatable="false">Gemini Helium</string>
+    <string name="ai_test" translatable="false">Testar agora</string>
+    <string name="ai_test_summary" translatable="false">Responde uma mensagem de exemplo nos dois modos</string>
+    <string name="ai_test_message" translatable="false">Oi! Você consegue arrumar o login do meu site? Quanto fica?</string>
+    <string name="ai_test_result" translatable="false">Mensagem de teste: %1$s\n\nPróximos: %2$s\n\nClientes: %3$s</string>
+    <string name="ai_used" translatable="false">Pedidos hoje neste celular: %d. O limite do dia aparece no Google AI Studio</string>
+    <string name="ai_examples" translatable="false">Meu jeito de escrever</string>
+    <string name="ai_examples_mode" translatable="false">Exemplos para %s</string>
+    <string name="ai_examples_help" translatable="false">Cole mensagens suas, uma por linha. Elas vão para o Google em cada resposta, então tire nomes e dados.</string>
+    <string name="ai_examples_close_default" translatable="false"></string>
+    <string name="ai_examples_clients_default" translatable="false"></string>
+    <string name="ai_send_learned" translatable="false">Mandar também minhas mensagens guardadas</string>
+    <string name="ai_send_learned_summary" translatable="false">As 15 últimas de Minha escrita vão junto para o Google, para imitar melhor. Desligado, elas não saem do celular</string>
+    <string name="ai_problem_no_key" translatable="false">Falta a chave da API, coloque em Resposta com IA</string>
+    <string name="ai_problem_bad_key" translatable="false">O Google não aceitou a chave, confira nas configurações</string>
+    <string name="ai_problem_limit" translatable="false">Limite grátis atingido. Espere um pouco ou troque o modelo</string>
+    <string name="ai_problem_busy" translatable="false">O Google está ocupado, tente de novo daqui a pouco</string>
+    <string name="ai_problem_model" translatable="false">Este modelo não está disponível, escolha outro nas configurações</string>
+    <string name="ai_problem_blocked" translatable="false">O Google não quis responder a esta mensagem</string>
+    <string name="ai_problem_offline" translatable="false">Sem conexão com o Google, confira a internet</string>
+    <string name="bottom_bar_title" translatable="false">Tirar a faixa de baixo</string>
+    <string name="bottom_bar_summary" translatable="false">Abre os ajustes do celular. Desligue \"Botão do teclado na barra de navegação\" e \"Mostrar botão para ocultar teclado\"</string>
+    <string name="screen_title" translatable="false">Ler a conversa</string>
+    <string name="screen_summary" translatable="false">Responder sem copiar a mensagem</string>
+    <string name="screen_service" translatable="false">Teclado Amity: ler a conversa</string>
+    <string name="screen_service_description" translatable="false">Permite que o Teclado Amity leia a conversa que está na tela quando você toca em Responder e logo depois que você envia uma mensagem. Os apps da lista bloqueada não são lidos.</string>
+    <string name="screen_explain" translatable="false">Ao tocar em Responder, o teclado lê a conversa que está na tela e manda ao Google, com o nome e o que a outra pessoa escreveu. No nível grátis, pessoas de lá podem ler. Não use em conversa íntima.\n\nDepois que você envia, ele olha a tela de novo para guardar a conversa, criptografada e só neste celular.</string>
+    <string name="screen_turn_on" translatable="false">Ligar a leitura da tela</string>
+    <string name="screen_turn_on_summary" translatable="false">Desligada. Toque para abrir a Acessibilidade do celular</string>
+    <string name="screen_turn_off" translatable="false">Desligar a leitura da tela</string>
+    <string name="screen_turn_off_summary" translatable="false">Ligada. Desligue se algum app de banco reclamar, copiar continua funcionando</string>
+    <string name="screen_consent" translatable="false">Na próxima tela, entre em Apps instalados e ligue \"Teclado Amity: ler a conversa\". O Android vai avisar que o app pode ver a tela. Pode ler: a conversa aberta. Nunca lê: apps da lista bloqueada e telas com campo de senha.</string>
+    <string name="screen_restricted" translatable="false">O Android bloqueou?</string>
+    <string name="screen_restricted_summary" translatable="false">Tente ligar uma vez. Depois toque aqui, nos três pontos do canto e em Permitir configurações restritas. Então tente ligar de novo</string>
+    <string name="screen_blocked_apps" translatable="false">Apps bloqueados</string>
+    <string name="screen_blocked_apps_summary" translatable="false">Bancos já vêm bloqueados. Confira se os teus estão marcados</string>
+    <string name="screen_blocked_apps_help" translatable="false">O teclado nunca lê a tela dos apps marcados. Banco aberto no navegador não é reconhecido, a não ser que a tela tenha campo de senha.</string>
+    <string name="screen_keep" translatable="false">Guardar as conversas</string>
+    <string name="screen_keep_summary" translatable="false">Com quem foi e o que estava na tela quando você enviou. Pula senha, código, documento e link</string>
+    <string name="screen_send" translatable="false">Mandar o guardado daquela pessoa</string>
+    <string name="screen_send_summary" translatable="false">Até 15 mensagens anteriores vão junto para o Google, para ele entender o assunto</string>
+    <string name="screen_saved" translatable="false">Conversas guardadas: %d. Toque em uma para ver ou apagar</string>
+    <string name="screen_clear" translatable="false">Apagar todas as conversas</string>
+    <string name="screen_clear_confirm" translatable="false">Apagar todas as conversas guardadas?</string>
+    <string name="screen_delete" translatable="false">Apagar</string>
+    <string name="screen_me" translatable="false">Eu</string>
+    <string name="screen_not_read" translatable="false">Não consegui ler esta conversa, copie a mensagem</string>
+    <string name="update_title" translatable="false">Atualizar</string>
+    <string name="update_summary" translatable="false">Versão %s. Toque para ver se há uma nova</string>
+    <string name="update_checking" translatable="false">Procurando…</string>
+    <string name="update_none" translatable="false">Você já tem a mais nova, %s</string>
+    <string name="update_check_failed" translatable="false">Não consegui procurar. Veja a internet e toque de novo</string>
+    <string name="update_found" translatable="false">Versão %s</string>
+    <string name="update_now" translatable="false">Atualizar</string>
+    <string name="update_downloading" translatable="false">Baixando… %d%%</string>
+    <string name="update_download_failed" translatable="false">O download falhou, nada mudou. Toque para tentar de novo</string>
+    <string name="update_confirm" translatable="false">Confirme na janela do Android</string>
+    <string name="update_not_installed" translatable="false">O Android não instalou a versão nova. A atual continua funcionando</string>
+    <string name="update_permission" translatable="false">Na próxima tela, ligue a permissão para o teclado instalar atualizações. Depois volte e toque em Atualizar de novo. É só na primeira vez.</string>
+</resources>
