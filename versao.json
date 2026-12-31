@@ -1,8 +1,8 @@
 {
- "code": 7,
- "name": "0.6",
- "notes": "Três respostas por toque, campo Personagem, modelo melhor primeiro, botão para desligar a leitura e tela de teste.",
- "file": "TecladoAmity-0.6.apk",
- "size": 22079391,
- "sha256": "f34bf242823273b93f363fc7cc7c5f951ff01e53e571c91eb92a8932e10c34cd"
+ "code": 8,
+ "name": "0.7",
+ "notes": "Campo Sobre mim, exemplos em par, mais tempo pensando em cada resposta e aprender com o que você corrige.",
+ "file": "TecladoAmity-0.7.apk",
+ "size": 22083630,
+ "sha256": "4b0736787531dbe81fe8b85a7493683c3ac57f3f7b65d481381328bb4415b7d7"
 }
