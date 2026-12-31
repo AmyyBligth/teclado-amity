@@ -4,10 +4,9 @@
     <string name="sticker_provider_authority" translatable="false">br.teclado.resposta.figurinhas</string>
     <string name="resposta_mode_close" translatable="false">Próximos</string>
     <string name="resposta_mode_clients" translatable="false">Clientes</string>
-    <string name="resposta_mode_description" translatable="false">Modo %s, toque para trocar</string>
     <string name="resposta_reply" translatable="false">Responder</string>
     <string name="resposta_working" translatable="false">Escrevendo…</string>
-    <string name="resposta_again" translatable="false">Outra resposta</string>
+    <string name="resposta_again" translatable="false">Outras três</string>
     <string name="resposta_undo" translatable="false">Desfazer</string>
     <string name="resposta_copy_first" translatable="false">Copie a mensagem primeiro</string>
     <string name="resposta_sensitive" translatable="false">Isso parece senha ou dado privado, não vou usar</string>
@@ -45,7 +44,7 @@
     <string name="ai_title" translatable="false">Resposta com IA</string>
     <string name="ai_summary" translatable="false">Chave, modelo e exemplos de mensagens minhas</string>
     <string name="ai_warning" translatable="false">Atenção: no nível grátis, o Google pode usar os textos enviados e pessoas de lá podem ler. Não use com conversa íntima, senha ou dinheiro.</string>
-    <string name="ai_what_is_sent" translatable="false">Só vai para o Google quando você toca em Responder ou em uma tradução: a mensagem copiada, a conversa da tela (se você ligar em Ler a conversa) ou o texto a traduzir. Em Responder vão junto os exemplos abaixo. Senha, documento, telefone e e-mail são escondidos antes, mas isso pode falhar.</string>
+    <string name="ai_what_is_sent" translatable="false">Só vai para o Google quando você toca em Responder, em Testar ou em uma tradução: a mensagem copiada, a conversa da tela (se você ligar em Ler a conversa) ou o texto a traduzir. Nas respostas vão junto o Personagem e os exemplos abaixo. Senha, documento, telefone e e-mail são escondidos antes, mas isso pode falhar.</string>
     <string name="ai_key" translatable="false">Chave da API do Gemini</string>
     <string name="ai_key_none" translatable="false">Nenhuma. Toque para colar a sua</string>
     <string name="ai_key_saved" translatable="false">Guardada e criptografada neste celular. Toque para trocar</string>
@@ -55,15 +54,13 @@
     <string name="ai_get_key" translatable="false">Criar chave grátis</string>
     <string name="ai_get_key_summary" translatable="false">Abre o Google AI Studio no navegador</string>
     <string name="ai_model" translatable="false">Modelo</string>
-    <string name="ai_model_35_lite" translatable="false">Gemini 3.5 Flash-Lite (recomendado)</string>
+    <string name="ai_model_35_lite" translatable="false">Gemini 3.5 Flash-Lite</string>
     <string name="ai_model_31_lite" translatable="false">Gemini 3.1 Flash-Lite</string>
     <string name="ai_model_36" translatable="false">Gemini 3.6 Flash</string>
-    <string name="ai_model_38" translatable="false">Gemini 3.8 Flash (poucas por dia)</string>
+    <string name="ai_model_38" translatable="false">Gemini 3.8 Flash</string>
     <string name="ai_model_helium" translatable="false">Gemini Helium</string>
-    <string name="ai_test" translatable="false">Testar agora</string>
-    <string name="ai_test_summary" translatable="false">Responde uma mensagem de exemplo nos dois modos</string>
-    <string name="ai_test_message" translatable="false">Oi! Você consegue arrumar o login do meu site? Quanto fica?</string>
-    <string name="ai_test_result" translatable="false">Mensagem de teste: %1$s\n\nPróximos: %2$s\n\nClientes: %3$s</string>
+    <string name="ai_test" translatable="false">Testar respostas</string>
+    <string name="ai_test_summary" translatable="false">Dez mensagens de exemplo, para ver o tom antes de usar</string>
     <string name="ai_used" translatable="false">Pedidos hoje neste celular: %d. O limite do dia aparece no Google AI Studio</string>
     <string name="ai_examples" translatable="false">Meu jeito de escrever</string>
     <string name="ai_examples_mode" translatable="false">Exemplos para %s</string>
@@ -74,7 +71,7 @@
     <string name="ai_send_learned_summary" translatable="false">As 15 últimas de Minha escrita vão junto para o Google, para imitar melhor. Desligado, elas não saem do celular</string>
     <string name="ai_problem_no_key" translatable="false">Falta a chave da API, coloque em Resposta com IA</string>
     <string name="ai_problem_bad_key" translatable="false">O Google não aceitou a chave, confira nas configurações</string>
-    <string name="ai_problem_limit" translatable="false">Limite grátis atingido. Espere um pouco ou troque o modelo</string>
+    <string name="ai_problem_limit" translatable="false">Limite grátis atingido. Espere um pouco e tente de novo</string>
     <string name="ai_problem_busy" translatable="false">O Google está ocupado, tente de novo daqui a pouco</string>
     <string name="ai_problem_model" translatable="false">Este modelo não está disponível, escolha outro nas configurações</string>
     <string name="ai_problem_blocked" translatable="false">O Google não quis responder a esta mensagem</string>
@@ -118,4 +115,39 @@
     <string name="update_confirm" translatable="false">Confirme na janela do Android</string>
     <string name="update_not_installed" translatable="false">O Android não instalou a versão nova. A atual continua funcionando</string>
     <string name="update_permission" translatable="false">Na próxima tela, ligue a permissão para o teclado instalar atualizações. Depois volte e toque em Atualizar de novo. É só na primeira vez.</string>
+    <string name="resposta_others" translatable="false">Ver as outras</string>
+    <string name="resposta_show" translatable="false">Ver respostas</string>
+    <string name="tone_dry" translatable="false">Seca</string>
+    <string name="tone_curious" translatable="false">Curiosa</string>
+    <string name="tone_all_in" translatable="false">Se joga</string>
+    <string name="tone_yes" translatable="false">Sim</string>
+    <string name="tone_no" translatable="false">Não</string>
+    <string name="tone_undecided" translatable="false">Sem decidir</string>
+    <string name="ai_model_automatic" translatable="false">Automático (recomendado)</string>
+    <string name="ai_model_automatic_summary" translatable="false">O melhor primeiro. Quando o grátis dele acaba, passa para o mais simples</string>
+    <string name="ai_persona" translatable="false">Personagem</string>
+    <string name="ai_persona_summary" translatable="false">Vazio. Toque para escrever quem você é e como fala</string>
+    <string name="ai_persona_help" translatable="false">Quem você é, como fala e o que nunca diria. Fica guardado neste celular e vai para o Google em cada resposta, então tire nomes e dados.</string>
+    <string name="ai_test_help" translatable="false">Toque em uma mensagem para ver as três respostas. Cada toque gasta um pedido do dia.</string>
+    <string name="ai_test_own" translatable="false">Testar com uma mensagem minha</string>
+    <string name="ai_test_model" translatable="false">Escrito pelo %s</string>
+    <string name="read_screen" translatable="false">Ler a conversa</string>
+    <string name="screen_now_off" translatable="false">Leitura da tela desligada</string>
+    <string name="screen_shortcut" translatable="false">Atalho nos botões de volume</string>
+    <string name="screen_shortcut_summary" translatable="false">Liga e desliga a leitura de qualquer tela, sem abrir as configurações</string>
+    <string name="screen_shortcut_steps" translatable="false">Faça uma vez:\n\n1. Toque em Abrir e entre em Apps instalados\n2. Toque em \"Teclado Amity: ler a conversa\"\n3. Ligue o atalho e escolha segurar os botões de volume\n\nDepois é só segurar os dois botões de volume juntos por uns 3 segundos. Segurou, desligou. Segurou de novo, ligou.\n\nOs nomes podem mudar um pouco no seu celular.</string>
+    <string name="screen_shortcut_open" translatable="false">Abrir</string>
+    <!-- the first five are for Próximos, the others for Clientes -->
+    <string-array name="ai_test_messages" translatable="false">
+        <item>Bora num rolê sábado? Nem sei onde ainda</item>
+        <item>Consegui fazer o negócio funcionar sozinha, tô chocada</item>
+        <item>Hoje foi um dia horrível, só queria sumir um pouco</item>
+        <item>Sumiu hein, tá viva?</item>
+        <item>Me empresta teu carregador amanhã?</item>
+        <item>Oi! Você consegue arrumar o login do meu site? Quanto fica?</item>
+        <item>Já faz dois dias e nada do meu pedido, que falta de respeito</item>
+        <item>Adorei como ficou, superou o que eu esperava</item>
+        <item>Consegue fazer por metade do preço?</item>
+        <item>Pode me ligar agora?</item>
+    </string-array>
 </resources>

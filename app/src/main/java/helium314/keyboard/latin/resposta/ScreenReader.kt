@@ -2,12 +2,19 @@
 package helium314.keyboard.latin.resposta
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.provider.Settings
+import androidx.core.content.edit
+import androidx.core.os.bundleOf
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.prefs
 
 /**
  * Lets the keyboard read the conversation on the screen. It asks for no events, so Android tells it nothing
@@ -16,6 +23,7 @@ import helium314.keyboard.latin.utils.Log
 class ScreenReader : AccessibilityService() {
     override fun onServiceConnected() {
         instance = this
+        prefs().edit { putBoolean(PREF_WAS_ON, true) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) { }
@@ -77,6 +85,7 @@ class ScreenReader : AccessibilityService() {
     }
 
     companion object {
+        private const val PREF_WAS_ON = "resposta_screen_was_on"
         private const val MAX_NODES = 1500
         private const val MAX_DEPTH = 60
 
@@ -84,6 +93,22 @@ class ScreenReader : AccessibilityService() {
 
         /** whether the user turned it on in the Android settings */
         val isOn get() = instance != null
+
+        /** whether the user has seen what it does and has turned it on before */
+        fun wasOn(context: Context) = context.prefs().getBoolean(PREF_WAS_ON, false)
+
+        fun openSettings(context: Context) {
+            // not documented, but many phones scroll to the named service. The others ignore it.
+            val name = ComponentName(context, ScreenReader::class.java).flattenToString()
+            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(":settings:fragment_args_key", name)
+                .putExtra(":settings:show_fragment_args", bundleOf(":settings:fragment_args_key" to name))
+            try {
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                Log.w("ScreenReader", "no accessibility settings: ${e.javaClass.simpleName}")
+            }
+        }
 
         fun turnOff() {
             instance?.disableSelf()

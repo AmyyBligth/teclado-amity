@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,11 +36,9 @@ import androidx.core.net.toUri
 import helium314.keyboard.compat.ClipboardManagerCompat
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.database.ClipboardDao
-import helium314.keyboard.latin.resposta.AiException
 import helium314.keyboard.latin.resposta.AiModel
 import helium314.keyboard.latin.resposta.AiProblem
 import helium314.keyboard.latin.resposta.AiSettings
-import helium314.keyboard.latin.resposta.AiWriter
 import helium314.keyboard.latin.resposta.ApiKeyStore
 import helium314.keyboard.latin.resposta.ReplyMode
 import helium314.keyboard.latin.utils.prefs
@@ -53,19 +50,18 @@ import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
 import helium314.keyboard.settings.preferences.SwitchPreference
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @Composable
 fun AiScreen(onClickBack: () -> Unit) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     var hasKey by remember { mutableStateOf(ApiKeyStore.hasKey(ctx)) }
-    var model by remember { mutableStateOf(AiSettings.model(ctx)) }
+    var model by remember { mutableStateOf(AiSettings.chosenModel(ctx)) }
     var used by remember { mutableIntStateOf(AiSettings.usedToday(ctx)) }
     var editKey by remember { mutableStateOf(false) }
     var pickModel by remember { mutableStateOf(false) }
     var editExamples by remember { mutableStateOf<ReplyMode?>(null) }
-    var testing by remember { mutableStateOf(false) }
+    var editPersona by remember { mutableStateOf(false) }
+    var showTest by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -75,25 +71,9 @@ fun AiScreen(onClickBack: () -> Unit) {
         }
     }
 
-    fun test() {
-        if (testing) return
-        if (!hasKey) {
-            info = ctx.getString(AiProblem.NO_KEY.message)
-            return
-        }
-        testing = true
-        scope.launch {
-            val message = ctx.getString(R.string.ai_test_message)
-            info = try {
-                val close = AiWriter.reply(ctx, message, ReplyMode.PROXIMOS, null)
-                val clients = AiWriter.reply(ctx, message, ReplyMode.CLIENTES, null)
-                ctx.getString(R.string.ai_test_result, message, close, clients)
-            } catch (e: AiException) {
-                ctx.getString(e.problem.message)
-            }
-            used = AiSettings.usedToday(ctx)
-            testing = false
-        }
+    if (showTest) return ReplyTestScreen {
+        showTest = false
+        used = AiSettings.usedToday(ctx)
     }
 
     SearchSettingsScreen(onClickBack = onClickBack, title = stringResource(R.string.ai_title), settings = emptyList()) {
@@ -125,11 +105,11 @@ fun AiScreen(onClickBack: () -> Unit) {
                     }
                 }
             )
-            Preference(name = stringResource(R.string.ai_model), description = stringResource(model.label), onClick = { pickModel = true })
+            Preference(name = stringResource(R.string.ai_model), description = stringResource(model?.label ?: R.string.ai_model_automatic_summary), onClick = { pickModel = true })
             Preference(
                 name = stringResource(R.string.ai_test),
-                description = stringResource(if (testing) R.string.resposta_working else R.string.ai_test_summary),
-                onClick = ::test
+                description = stringResource(R.string.ai_test_summary),
+                onClick = { if (hasKey) showTest = true else info = ctx.getString(AiProblem.NO_KEY.message) }
             )
             Text(
                 stringResource(R.string.ai_used, used),
@@ -137,6 +117,12 @@ fun AiScreen(onClickBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall
             )
             PreferenceCategory(stringResource(R.string.ai_examples))
+            Preference(
+                name = stringResource(R.string.ai_persona),
+                description = remember(editPersona) { AiSettings.persona(ctx).lineSequence().firstOrNull { it.isNotBlank() } }
+                    ?: stringResource(R.string.ai_persona_summary),
+                onClick = { editPersona = true }
+            )
             ReplyMode.entries.forEach { mode ->
                 Preference(
                     name = stringResource(R.string.ai_examples_mode, stringResource(mode.label)),
@@ -172,11 +158,24 @@ fun AiScreen(onClickBack: () -> Unit) {
     if (pickModel)
         ListPickerDialog(
             onDismissRequest = { pickModel = false },
-            items = AiModel.entries,
-            onItemSelected = { model = it; ctx.prefs().edit { putString(AiSettings.PREF_MODEL, it.id) } },
-            selectedItem = model,
+            items = listOf(AUTOMATIC) + AiModel.entries.map { it.id },
+            onItemSelected = { id ->
+                ctx.prefs().edit { putString(AiSettings.PREF_MODEL, id) }
+                model = AiSettings.chosenModel(ctx)
+            },
+            selectedItem = model?.id ?: AUTOMATIC,
             title = { Text(stringResource(R.string.ai_model)) },
-            getItemName = { stringResource(it.label) }
+            getItemName = { id -> stringResource(AiModel.entries.firstOrNull { it.id == id }?.label ?: R.string.ai_model_automatic) }
+        )
+    if (editPersona)
+        TextInputDialog(
+            onDismissRequest = { editPersona = false },
+            onConfirmed = { ctx.prefs().edit { putString(AiSettings.PREF_PERSONA, it.trim()) } },
+            title = { Text(stringResource(R.string.ai_persona)) },
+            description = { Text(stringResource(R.string.ai_persona_help)) },
+            initialText = AiSettings.persona(ctx),
+            singleLine = false,
+            checkTextValid = { it.length <= 6000 }
         )
     editExamples?.let { mode ->
         TextInputDialog(
@@ -191,6 +190,8 @@ fun AiScreen(onClickBack: () -> Unit) {
     }
     info?.let { InfoDialog(it) { info = null } }
 }
+
+private const val AUTOMATIC = "automatic"
 
 /** a pasted key would otherwise stay in the clipboard and its history */
 private fun forgetCopiedKey(context: Context, key: String) {

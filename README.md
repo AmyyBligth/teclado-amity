@@ -17,8 +17,10 @@ Cada pessoa usa a própria chave do Gemini, digitada no app e guardada criptogra
 
 ## O que mudou
 
-- Barra de resposta com os modos Próximos e Clientes, e tradutor
-- Leitura opcional da conversa na tela, com apps bloqueados (bancos, por exemplo)
+- Barra de resposta com os modos Próximos e Clientes, três respostas por toque para escolher, e tradutor
+- Campo Personagem, onde a pessoa descreve o próprio jeito de falar, guardado só no celular e enviado junto com cada pedido de resposta
+- Usa o melhor modelo grátis do Gemini primeiro e passa para um mais simples quando o limite do dia acaba
+- Leitura opcional da conversa na tela, com apps bloqueados (bancos, por exemplo) e um botão no teclado para desligar
 - Aprende com as mensagens enviadas, guardadas criptografadas no celular
 - Figurinhas, imagem de fundo e tema roxo
 - Botão de atualizar

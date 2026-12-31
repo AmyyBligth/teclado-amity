@@ -95,9 +95,9 @@ class ConversaTest {
     }
 
     @Test fun messageForTheAi() {
-        val message = AiWriter.conversationMessage("Bia", listOf(other("antiga")), listOf(other("x".repeat(3900)), other("Tu vem?"), me("y".repeat(200))), null, null)
+        val message = AiWriter.conversationMessage("Bia", listOf(other("antiga")), listOf(other("x".repeat(3900)), other("Tu vem?"), me("y".repeat(200))), null, emptyList())
         assertTrue("Bia" in message && "Outra pessoa: Tu vem?" in message && "<antes>\nOutra pessoa: antiga" in message)
         assertFalse("xxx" in message) // too long, only the newest fit
-        assertTrue("oi" in AiWriter.conversationMessage(null, emptyList(), listOf(other("oi")), "oi", "não"))
+        assertTrue("oi" in AiWriter.conversationMessage(null, emptyList(), listOf(other("oi")), "oi", listOf("não")))
     }
 }

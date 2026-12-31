@@ -14,6 +14,7 @@ import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
+import helium314.keyboard.latin.resposta.ScreenReader
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.settings.Defaults
@@ -50,6 +51,13 @@ fun setToolbarButtonsActivatedStateOnPrefChange(buttonsGroup: ViewGroup, key: St
     }
 }
 
+/** an open or a crossed out eye, the color alone is easy to miss */
+fun updateReadScreenButton(button: ImageButton) {
+    button.isActivated = ScreenReader.isOn
+    button.setImageResource(if (ScreenReader.isOn) R.drawable.ic_read_screen else R.drawable.ic_read_screen_off)
+    button.contentDescription = button.context.getString(if (ScreenReader.isOn) R.string.screen_turn_off else R.string.screen_turn_on)
+}
+
 private fun setToolbarButtonActivatedState(button: ImageButton) {
     button.isActivated = when (button.tag) {
         INCOGNITO -> button.context.prefs().getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE)
@@ -57,6 +65,7 @@ private fun setToolbarButtonActivatedState(button: ImageButton) {
         SPLIT -> Settings.getValues().mIsSplitKeyboardEnabled
         AUTOCORRECT -> Settings.getValues().mAutoCorrectionEnabledPerUserSettings
         BACKGROUND_GATHERING -> useBackgroundGathering
+        READ_SCREEN -> ScreenReader.isOn
         else -> true
     }
 }
@@ -95,7 +104,7 @@ fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomTool
     SPLIT -> KeyCode.SPLIT_LAYOUT
     FLOATING -> KeyCode.TOGGLE_FLOATING_WINDOW
     BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING
-    STICKERS, TRANSLATE -> KeyCode.UNSPECIFIED // open a panel, handled in SuggestionStripView
+    STICKERS, TRANSLATE, READ_SCREEN -> KeyCode.UNSPECIFIED // open a panel, handled in SuggestionStripView
 }
 
 fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getCustomToolbarLongpressCode(key) ?: when (key) {
@@ -122,7 +131,7 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getC
 enum class ToolbarKey {
     VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING, SPLIT,
     INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
-    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, STICKERS, TRANSLATE
+    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, STICKERS, TRANSLATE, READ_SCREEN
 }
 
 enum class ToolbarMode {
@@ -132,7 +141,7 @@ enum class ToolbarMode {
 val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java)) { it.toString().lowercase(Locale.US) }
 
 val defaultToolbarPref by lazy {
-    val default = listOf(CLIPBOARD, STICKERS, TRANSLATE, SETTINGS, UNDO, REDO, SELECT_ALL, COPY, PASTE, LEFT, RIGHT)
+    val default = listOf(CLIPBOARD, READ_SCREEN, STICKERS, TRANSLATE, SETTINGS, UNDO, REDO, SELECT_ALL, COPY, PASTE, LEFT, RIGHT)
     val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
@@ -163,7 +172,9 @@ private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: 
     splitDefault.forEach { entry ->
         val keyWithSeparator = entry.substringBefore(Separators.KV) + Separators.KV
         if (list.none { it.startsWith(keyWithSeparator) })
-            list.add(keyWithSeparator + (pref == Settings.PREF_TOOLBAR_KEYS && entry.startsWith(TRANSLATE.name)))
+            // near the start, it is needed in a hurry
+            if (pref == Settings.PREF_TOOLBAR_KEYS && entry.startsWith(READ_SCREEN.name)) list.add(minOf(1, list.size), keyWithSeparator + true)
+            else list.add(keyWithSeparator + (pref == Settings.PREF_TOOLBAR_KEYS && entry.startsWith(TRANSLATE.name)))
     }
     // likely not needed, but better prepare for possibility of key removal
     list.removeAll {

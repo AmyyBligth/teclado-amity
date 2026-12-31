@@ -40,6 +40,7 @@ import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.InsetsOutlineProvider
 import helium314.keyboard.latin.databinding.InputViewBinding
 import helium314.keyboard.latin.resposta.BottomSpace
+import helium314.keyboard.latin.resposta.Replies
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.settings.setFloatingKeyboardEnabled
@@ -309,24 +310,43 @@ class KeyboardSwitcher private constructor() {
     fun toggleStickerPanel() {
         val inputView = inputView ?: return
         inputView.mainKeyboardFrame.translatePanel.dismiss()
+        inputView.mainKeyboardFrame.replyPanel.dismiss()
         inputView.mainKeyboardFrame.stickerPanel.toggle(latinIME, inputView.keyboardView)
     }
 
     fun toggleTranslatePanel() {
         val inputView = inputView ?: return
         inputView.mainKeyboardFrame.stickerPanel.dismiss()
+        inputView.mainKeyboardFrame.replyPanel.dismiss()
         inputView.mainKeyboardFrame.translatePanel.toggle(latinIME, inputView.keyboardView)
     }
 
     fun hidePanels() {
         inputView?.mainKeyboardFrame?.stickerPanel?.hide()
         inputView?.mainKeyboardFrame?.translatePanel?.hide()
+        hideReplyPanel()
+    }
+
+    fun showReplyPanel(replies: Replies) {
+        val inputView = inputView ?: return
+        inputView.mainKeyboardFrame.stickerPanel.hide()
+        inputView.mainKeyboardFrame.translatePanel.hide()
+        inputView.mainKeyboardFrame.replyPanel.offer(latinIME, inputView.keyboardView, replies)
+    }
+
+    fun updateReplyPanel() {
+        inputView?.mainKeyboardFrame?.replyPanel?.update()
+    }
+
+    fun hideReplyPanel() {
+        inputView?.mainKeyboardFrame?.replyPanel?.hide()
     }
 
     private fun setMainKeyboardFrame(settingsValues: SettingsValues, toggleState: KeyboardSwitchState) {
         val inputView = inputView ?: return
         inputView.mainKeyboardFrame.stickerPanel.dismiss()
         inputView.mainKeyboardFrame.translatePanel.dismiss()
+        inputView.mainKeyboardFrame.replyPanel.dismiss()
         val isGone = isImeSuppressedByHardwareKeyboard(settingsValues, toggleState)
         inputView.stripContainer.isVisible = latinIME.hasSuggestionStripView()
         PointerTracker.switchTo(inputView.keyboardView)
@@ -586,6 +606,7 @@ class KeyboardSwitcher private constructor() {
             }
             inputView.mainKeyboardFrame.stickerPanel.dismiss()
             inputView.mainKeyboardFrame.translatePanel.dismiss()
+            inputView.mainKeyboardFrame.replyPanel.dismiss()
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
@@ -608,6 +629,7 @@ class KeyboardSwitcher private constructor() {
             }
             inputView.mainKeyboardFrame.stickerPanel.dismiss()
             inputView.mainKeyboardFrame.translatePanel.dismiss()
+            inputView.mainKeyboardFrame.replyPanel.dismiss()
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true

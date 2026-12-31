@@ -3,6 +3,11 @@ package helium314.keyboard.latin.resposta
 
 import android.app.Application
 import com.sun.net.httpserver.HttpServer
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.ToolbarKey
+import helium314.keyboard.latin.utils.getEnabledToolbarKeys
+import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
@@ -99,8 +104,58 @@ class AiTest {
         val context = RuntimeEnvironment.getApplication()
         WritingMemory.add(context, "tô indo agora", ReplyMode.PROXIMOS)
         assertEquals(emptyList(), AiSettings.learnedToSend(context, ReplyMode.PROXIMOS))
-        val prompt = AiWriter.replyInstructions(ReplyMode.PROXIMOS, "", AiSettings.learnedToSend(context, ReplyMode.PROXIMOS))
+        val prompt = AiWriter.replyInstructions(ReplyMode.PROXIMOS, "", "", AiSettings.learnedToSend(context, ReplyMode.PROXIMOS))
         assertFalse("tô indo agora" in prompt)
         assertTrue("\"tu\"" in prompt)
+    }
+
+    @Test fun threeRepliesAreRead() {
+        val replies = AiWriter.parseReplies("""{"respostas":[{"tom":"se_joga","texto":"Bora — agora"},{"tom":"seca","texto":"Certo"},{"tom":"outro","texto":"Oi"},{"tom":"seca","texto":" "}]}""")
+        assertEquals(listOf(Reply(Tone.DRY, "Certo"), Reply(Tone.ALL_IN, "Bora, agora"), Reply(null, "Oi")), replies)
+        assertEquals("Vou", AiWriter.parseReplies("```json\n{\"respostas\":[{\"tom\":\"sim\",\"texto\":\"Vou\"}]}\n```").single().text)
+        listOf("Certo, eu vou", "{}", """{"respostas":[]}""", """{"respostas":["a"]}""").forEach {
+            assertEquals(AiProblem.OTHER, assertFailsWith<AiException> { AiWriter.parseReplies(it) }.problem)
+        }
+    }
+
+    @Test fun personaIsSentOnlyIfWritten() {
+        assertFalse("<personagem>" in AiWriter.replyInstructions(ReplyMode.PROXIMOS, " ", "", emptyList()))
+        assertTrue("<personagem>\nfala pouco\n</personagem>" in AiWriter.replyInstructions(ReplyMode.CLIENTES, "fala pouco", "", emptyList()))
+    }
+
+    @Test fun answerFormatIsAskedFor() {
+        val schema = Json.parseToJsonElement("""{"type":"object"}""")
+        val config = Json.parseToJsonElement(GeminiClient.body(AiModel.FLASH_38, "a", "b", schema)).jsonObject["generationConfig"]!!.jsonObject
+        assertEquals("application/json", config["responseMimeType"]!!.jsonPrimitive.content)
+        assertEquals(schema, config["responseJsonSchema"])
+        assertFalse("responseMimeType" in GeminiClient.body(AiModel.FLASH_38, "a", "b"))
+    }
+
+    @Test fun onlyTheDailyLimitLastsUntilTomorrow() {
+        fun error(status: Int, body: String) = assertFailsWith<AiException> { ask(status, body) }
+        assertTrue(error(429, """{"error":{"details":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}""").isForToday)
+        assertFalse(error(429, """{"error":{"details":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}}""").isForToday)
+        assertTrue(error(404, "{}").isForToday)
+        assertFalse(error(503, "").isForToday)
+    }
+
+    @Test fun usedUpModelsAreSkipped() {
+        val context = RuntimeEnvironment.getApplication()
+        val all = AiSettings.modelsForReply(context)
+        assertEquals(AiModel.FLASH_38, all.first())
+        assertFalse(AiModel.FLASH_38 in AiSettings.modelsForTranslation(context))
+        AiSettings.skipToday(context, AiModel.FLASH_38)
+        assertEquals(all.drop(1), AiSettings.modelsForReply(context))
+        all.forEach { AiSettings.skipToday(context, it) }
+        assertEquals(listOf(AiModel.FLASH_LITE_35), AiSettings.modelsForReply(context))
+        context.prefs().edit().putString(AiSettings.PREF_MODEL, AiModel.FLASH_36.id).commit()
+        assertEquals(listOf(AiModel.FLASH_36), AiSettings.modelsForReply(context))
+    }
+
+    @Test fun readingButtonIsAddedToAnOldToolbar() {
+        val prefs = RuntimeEnvironment.getApplication().prefs()
+        prefs.edit().putString(Settings.PREF_TOOLBAR_KEYS, "CLIPBOARD:true|SETTINGS:true|TRANSLATE:true").commit()
+        upgradeToolbarPrefs(prefs)
+        assertEquals(listOf(ToolbarKey.CLIPBOARD, ToolbarKey.READ_SCREEN, ToolbarKey.SETTINGS, ToolbarKey.TRANSLATE), getEnabledToolbarKeys(prefs))
     }
 }

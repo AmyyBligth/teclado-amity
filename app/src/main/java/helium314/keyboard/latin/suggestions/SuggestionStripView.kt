@@ -56,6 +56,7 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.removeFirst
 import helium314.keyboard.latin.utils.removePinnedKey
 import helium314.keyboard.latin.utils.setToolbarButtonsActivatedStateOnPrefChange
+import helium314.keyboard.latin.utils.updateReadScreenButton
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.min
@@ -251,6 +252,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     fun updateReplyBar() {
         val showBar = !toolbarContainer.isVisible && !isExternalSuggestionVisible && latinIME?.replyController?.shouldShowBar == true
         replyBar.isVisible = showBar
+        // it may have been switched outside of the keyboard
+        listOf(toolbar, pinnedKeys).forEach { it.findViewWithTag<ImageButton>(ToolbarKey.READ_SCREEN)?.let(::updateReadScreenButton) }
         suggestionsStrip.isVisible = !showBar && !toolbarContainer.isVisible
         pinnedKeys.isVisible = suggestionsStrip.isVisible
         if (showBar) {
@@ -352,10 +355,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     override fun onClick(view: View) {
         val tag = view.tag
-        if (tag == ToolbarKey.STICKERS || tag == ToolbarKey.TRANSLATE) {
+        if (tag == ToolbarKey.STICKERS || tag == ToolbarKey.TRANSLATE || tag == ToolbarKey.READ_SCREEN) {
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
             if (tag == ToolbarKey.STICKERS) KeyboardSwitcher.getInstance().toggleStickerPanel()
-            else KeyboardSwitcher.getInstance().toggleTranslatePanel()
+            else if (tag == ToolbarKey.TRANSLATE) KeyboardSwitcher.getInstance().toggleTranslatePanel()
+            else latinIME?.replyController?.toggleReading()
             return
         }
         if (tag is ToolbarKey) {

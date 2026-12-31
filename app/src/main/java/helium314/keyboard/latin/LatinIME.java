@@ -1569,6 +1569,10 @@ public class LatinIME extends InputMethodService implements
         launchSettings(helium314.keyboard.settings.SettingsDestination.Ai);
     }
 
+    public void launchConversationSettings() {
+        launchSettings(helium314.keyboard.settings.SettingsDestination.Conversations);
+    }
+
     private void closeMainKeyboard() {
         MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
         if (mainKeyboardView != null) {

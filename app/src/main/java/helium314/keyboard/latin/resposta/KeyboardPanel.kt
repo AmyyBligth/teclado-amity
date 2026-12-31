@@ -21,11 +21,16 @@ abstract class KeyboardPanel(context: Context, attrs: AttributeSet?) : LinearLay
     protected abstract fun onGone()
 
     fun toggle(ime: LatinIME, keyboard: View) {
-        if (isVisible) return hide()
+        if (isVisible) hide() else show(ime, keyboard)
+    }
+
+    protected fun show(ime: LatinIME, keyboard: View) {
         this.ime = ime
         this.keyboard = keyboard
         // the emoji and clipboard views have their own strip, so the letters are always the ones being replaced
         layoutParams = layoutParams.apply { height = keyboard.height }
+        // the letters keep the space of the system buttons free with it
+        setPadding(0, 0, 0, keyboard.paddingBottom)
         keyboard.isVisible = false
         isVisible = true
         onShown()

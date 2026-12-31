@@ -58,6 +58,7 @@ fun ConversationsScreen(onClickBack: () -> Unit) {
     var isOn by remember { mutableStateOf(ScreenReader.isOn) }
     var conversations by remember { mutableStateOf(ConversationMemory.all(ctx).reversed()) }
     var showApps by remember { mutableStateOf(false) }
+    var showShortcut by remember { mutableStateOf(false) }
     var askConsent by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf<Conversation?>(null) }
@@ -97,6 +98,11 @@ fun ConversationsScreen(onClickBack: () -> Unit) {
                     )
                 }
                 Preference(
+                    name = stringResource(R.string.screen_shortcut),
+                    description = stringResource(R.string.screen_shortcut_summary),
+                    onClick = { showShortcut = true }
+                )
+                Preference(
                     name = stringResource(R.string.screen_blocked_apps),
                     description = stringResource(R.string.screen_blocked_apps_summary),
                     onClick = { showApps = true }
@@ -135,9 +141,17 @@ fun ConversationsScreen(onClickBack: () -> Unit) {
     if (askConsent)
         ConfirmationDialog(
             onDismissRequest = { askConsent = false },
-            onConfirmed = { ctx.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+            onConfirmed = { ScreenReader.openSettings(ctx) },
             title = { Text(stringResource(R.string.screen_turn_on)) },
             content = { Text(stringResource(R.string.screen_consent)) }
+        )
+    if (showShortcut)
+        ConfirmationDialog(
+            onDismissRequest = { showShortcut = false },
+            onConfirmed = { ScreenReader.openSettings(ctx) },
+            confirmButtonText = stringResource(R.string.screen_shortcut_open),
+            title = { Text(stringResource(R.string.screen_shortcut)) },
+            content = { Text(stringResource(R.string.screen_shortcut_steps)) }
         )
     if (confirmClear)
         ConfirmationDialog(

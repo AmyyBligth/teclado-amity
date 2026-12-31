@@ -29,11 +29,8 @@ class ReplyBar(context: Context, private val controller: () -> ReplyController?)
         val c = controller() ?: return
         if (c.hasReply && !c.isWorking) {
             addView(chip(context.getString(R.string.resposta_undo), SOFT, LIGHT) { c.undo() }, params(0f))
-            if (!c.canReplyAgain) return // a translation
-            addView(chip(context.getString(c.mode.label), SOFT, LIGHT) { c.mode = c.mode.other(); update() }.apply {
-                contentDescription = context.getString(R.string.resposta_mode_description, context.getString(c.mode.label))
-            }, params(0f))
-            addView(chip(context.getString(R.string.resposta_again), STRONG, DARK, true) { c.reply() }, params(1f))
+            if (c.hasTranslation || c.replies == null) return
+            addView(chip(context.getString(R.string.resposta_others), STRONG, DARK, true) { c.showReplies() }, params(1f))
             return
         }
         val switch = LinearLayout(context).apply { background = pill(SOFT) }
@@ -45,8 +42,12 @@ class ReplyBar(context: Context, private val controller: () -> ReplyController?)
             }.apply { isSelected = selected }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         }
         addView(switch, params(0f))
-        val label = if (c.isWorking) R.string.resposta_working else R.string.resposta_reply
-        addView(chip(context.getString(label), STRONG, DARK, true) { c.reply() }.apply { isEnabled = !c.isWorking }, params(1f))
+        val label = when {
+            c.isWorking -> R.string.resposta_working
+            c.replies != null -> R.string.resposta_show
+            else -> R.string.resposta_reply
+        }
+        addView(chip(context.getString(label), STRONG, DARK, true) { c.showReplies() }.apply { isEnabled = !c.isWorking }, params(1f))
     }
 
     private fun params(weight: Float) =

@@ -20,14 +20,44 @@ enum class AiModel(val id: String, val label: Int, val thinking: String) {
 }
 
 object AiSettings {
-    const val PREF_MODEL = "resposta_ai_model"
+    const val PREF_MODEL = "resposta_ai_model_2" // the older key was chosen when nothing was automatic
+    const val PREF_PERSONA = "resposta_persona"
     const val PREF_SEND_LEARNED = "resposta_send_learned"
     const val DEFAULT_SEND_LEARNED = false
     private const val PREF_COUNT_DAY = "resposta_count_day"
     private const val PREF_COUNT = "resposta_count"
+    private const val PREF_SKIP_DAY = "resposta_skip_day"
+    private const val PREF_SKIP = "resposta_skip"
+    // each model has its own free limit
+    private val BEST_FIRST = listOf(AiModel.FLASH_38, AiModel.FLASH_36, AiModel.FLASH_LITE_35)
+    private val SIMPLE = listOf(AiModel.FLASH_LITE_35, AiModel.FLASH_LITE_31)
 
-    fun model(context: Context) =
-        AiModel.entries.firstOrNull { it.id == context.prefs().getString(PREF_MODEL, null) } ?: AiModel.FLASH_LITE_35
+    /** the model the user wants, null to use the best one that still answers */
+    fun chosenModel(context: Context) = AiModel.entries.firstOrNull { it.id == context.prefs().getString(PREF_MODEL, null) }
+
+    fun modelsForReply(context: Context) = models(context, BEST_FIRST)
+
+    /** translating is easy, it must not use up the few requests of the better models */
+    fun modelsForTranslation(context: Context) = models(context, SIMPLE)
+
+    private fun models(context: Context, automatic: List<AiModel>): List<AiModel> {
+        chosenModel(context)?.let { return listOf(it) }
+        val skipped = skippedToday(context)
+        return automatic.filterNot { it.id in skipped }.ifEmpty { listOf(automatic.last()) }
+    }
+
+    private fun skippedToday(context: Context): Set<String> {
+        val prefs = context.prefs()
+        return if (prefs.getString(PREF_SKIP_DAY, null) == googleDay()) prefs.getStringSet(PREF_SKIP, null).orEmpty() else emptySet()
+    }
+
+    fun skipToday(context: Context, model: AiModel) {
+        val skipped = skippedToday(context) + model.id
+        context.prefs().edit { putString(PREF_SKIP_DAY, googleDay()); putStringSet(PREF_SKIP, skipped) }
+    }
+
+    /** who the user is and how they talk, written by them, only on this phone and in what is sent for a reply */
+    fun persona(context: Context) = context.prefs().getString(PREF_PERSONA, null).orEmpty()
 
     fun examplesKey(mode: ReplyMode) = "resposta_examples_" + mode.name.lowercase(Locale.US)
 

@@ -3,6 +3,7 @@ package helium314.keyboard.latin.resposta
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import androidx.core.content.edit
@@ -20,9 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class ReplyMode(val label: Int) {
-    PROXIMOS(R.string.resposta_mode_close), CLIENTES(R.string.resposta_mode_clients);
-
-    fun other() = if (this == PROXIMOS) CLIENTES else PROXIMOS
+    PROXIMOS(R.string.resposta_mode_close), CLIENTES(R.string.resposta_mode_clients)
 }
 
 class ReplyController(private val ime: LatinIME) {
@@ -43,15 +42,29 @@ class ReplyController(private val ime: LatinIME) {
         if (mayLearn() && text.trim() != insertedReply?.trim() && !translatedField) WritingMemory.add(ime, text, mode)
         if (mayKeepConversation()) keepConversation(text)
         forgetReply()
+        replies = null
     }
 
     val isWorking get() = job?.isActive == true
     val hasReply get() = insertedReply != null
-    val canReplyAgain get() = hasReply && !isTranslation
+    val hasTranslation get() = hasReply && isTranslation
 
     var mode: ReplyMode
         get() = ReplyMode.entries.firstOrNull { it.name == ime.prefs().getString(PREF_MODE, null) } ?: ReplyMode.PROXIMOS
-        set(value) = ime.prefs().edit { putString(PREF_MODE, value.name) }
+        set(value) {
+            ime.prefs().edit { putString(PREF_MODE, value.name) }
+            replies = null // written for the other mode
+            KeyboardSwitcher.getInstance().hideReplyPanel()
+        }
+
+    /** what the user can choose from, dropped after a while because the chat goes on */
+    var replies: Replies? = null
+        get() = field?.takeIf { SystemClock.elapsedRealtime() - repliesTime < MAX_REPLIES_AGE }
+        private set(value) {
+            field = value
+            repliesTime = SystemClock.elapsedRealtime()
+        }
+    private var repliesTime = 0L
 
     /** the bar is shown in an empty field, or right after a reply was inserted and not yet edited */
     val shouldShowBar get() = isAllowedField() && (lastFieldText.isEmpty() || isWorking || lastFieldText == insertedReply)
@@ -61,15 +74,16 @@ class ReplyController(private val ime: LatinIME) {
         return !attributes.mIsPasswordField && attributes.mInputType and EditorInfo.TYPE_MASK_CLASS == EditorInfo.TYPE_CLASS_TEXT
     }
 
-    fun reply() {
+    /** @param again whether the replies already shown are not what the user wants */
+    fun reply(again: Boolean = false) {
         if (isWorking || !isAllowedField()) return
-        val previous = insertedReply?.takeIf { canReplyAgain }
+        val previous = if (again) replies?.list?.map { it.text }.orEmpty() else emptyList()
         val app = field?.packageName
         if (app == null || !mayRead(app)) {
             val received = copiedText() ?: return
-            return write(false) { AiWriter.reply(ime, received, mode, previous) }
+            return work({ AiWriter.reply(ime, received, mode, previous) }, ::offer)
         }
-        write(false) {
+        work({
             val screen = withContext(Dispatchers.Default) { ScreenReader.read(app) }
             val copied = freshCopy()
             when {
@@ -85,7 +99,29 @@ class ReplyController(private val ime: LatinIME) {
                     null
                 }
             }
-        }
+        }, ::offer)
+    }
+
+    private fun offer(found: Replies) {
+        replies = found
+        showReplies()
+    }
+
+    fun showReplies() {
+        val found = replies ?: return reply()
+        KeyboardSwitcher.getInstance().showReplyPanel(found)
+    }
+
+    fun choose(reply: Reply) {
+        KeyboardSwitcher.getInstance().hideReplyPanel()
+        insert(reply.text, false)
+        refreshBar()
+    }
+
+    /** the user went back to the letters */
+    fun onRepliesClosed() {
+        if (!hasReply) replies = null
+        refreshBar()
     }
 
     private fun mayRead(app: String) = ScreenReader.isOn && !BlockedApps.isBlocked(ime, app)
@@ -121,7 +157,7 @@ class ReplyController(private val ime: LatinIME) {
         if (isWorking || !isAllowedField()) return
         val text = readField()?.trim()
         if (text.isNullOrEmpty()) return toast(R.string.translate_write_first)
-        write(true) { AiWriter.translate(ime, text, target) }
+        work({ AiWriter.translate(ime, text, target) }) { insert(it, true) }
     }
 
     /** @return whether a translation was started, [onResult] gets it, or what went wrong */
@@ -159,12 +195,12 @@ class ReplyController(private val ime: LatinIME) {
         return false
     }
 
-    private fun write(translation: Boolean, ask: suspend () -> String?) {
+    private fun <T : Any> work(ask: suspend () -> T?, onResult: (T) -> Unit) {
         if (!hasKeyOrAsk()) return
         val target = field
         val textAtStart = readField() ?: ""
         job = scope.launch {
-            val text = try {
+            val result = try {
                 ask() ?: return@launch
             } catch (e: AiException) {
                 toast(e.problem.message)
@@ -172,14 +208,18 @@ class ReplyController(private val ime: LatinIME) {
             }
             // the user may have moved to another chat or gone on typing while waiting
             if (field !== target || (readField() ?: "") != textAtStart) return@launch
-            if (insertedReply == null) textBeforeReply = textAtStart
-            insertedReply = text
-            isTranslation = translation
-            if (translation) translatedField = true
-            replaceField(text)
-            if (!translation) selectGap(text)
-        }.also { it.invokeOnCompletion { handler.post(::refreshBar) } }
+            onResult(result)
+        }.also { it.invokeOnCompletion { handler.post { refreshBar(); KeyboardSwitcher.getInstance().updateReplyPanel() } } }
         ime.showReplyBar()
+    }
+
+    private fun insert(text: String, translation: Boolean) {
+        if (insertedReply == null) textBeforeReply = readField() ?: ""
+        insertedReply = text
+        isTranslation = translation
+        if (translation) translatedField = true
+        replaceField(text)
+        if (!translation) selectGap(text)
     }
 
     fun undo() {
@@ -226,6 +266,7 @@ class ReplyController(private val ime: LatinIME) {
         if (!sameField) {
             job?.cancel()
             forgetReply()
+            replies = null
             translatedField = false
             detector.onNewField()
             lastFieldText = ""
@@ -261,6 +302,7 @@ class ReplyController(private val ime: LatinIME) {
         lastFieldText = text
         if (mayLearn() || mayKeepConversation()) detector.onText(text)
         if (text.isEmpty()) {
+            if (hadReply) replies = null // sent, or the user wants to start over
             forgetReply()
             translatedField = false
         }
@@ -271,6 +313,18 @@ class ReplyController(private val ime: LatinIME) {
         && !Settings.getValues().mIncognitoModeEnabled
         && WritingMemory.isEnabled(ime)
 
+    /** off at once, but only the user can turn it on again, in the Android settings */
+    fun toggleReading() {
+        if (ScreenReader.isOn) {
+            ScreenReader.turnOff()
+            toast(R.string.screen_now_off)
+            refreshBar()
+        } else if (ScreenReader.wasOn(ime)) {
+            ime.requestHideSelf(0)
+            ScreenReader.openSettings(ime)
+        } else ime.launchConversationSettings() // explains it first
+    }
+
     private fun refreshBar() = ime.refreshReplyBar()
 
     private fun toast(message: Int) = KeyboardSwitcher.getInstance().showToast(ime.getString(message), true)
@@ -278,6 +332,7 @@ class ReplyController(private val ime: LatinIME) {
     companion object {
         private const val PREF_MODE = "resposta_mode"
         private const val CHECK_DELAY = 60L
+        private const val MAX_REPLIES_AGE = 5 * 60_000L
         private const val MAX_COPY_AGE = 3 * 60_000L
         private val SENT_DELAYS = longArrayOf(700, 1500)
         private const val MAX_FIELD = 5000
