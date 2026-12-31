@@ -1,8 +1,8 @@
 {
- "code": 8,
- "name": "0.7",
- "notes": "Campo Sobre mim, exemplos em par, mais tempo pensando em cada resposta e aprender com o que você corrige.",
- "file": "TecladoAmity-0.7.apk",
- "size": 22083630,
- "sha256": "4b0736787531dbe81fe8b85a7493683c3ac57f3f7b65d481381328bb4415b7d7"
+ "code": 9,
+ "name": "0.8",
+ "notes": "Menos erro de toque: treino de um minuto, previsão da próxima letra, teclas mais altas, espaço no centro e correção mais forte que respeita gírias.",
+ "file": "TecladoAmity-0.8.apk",
+ "size": 22143879,
+ "sha256": "9294536cff44572a10359317df352d3a00e9a3ac642272fd49261619442b9612"
 }
