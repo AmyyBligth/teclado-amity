@@ -106,6 +106,26 @@ class ToqueTest {
         assertTrue(!ChatWords.keep("tbm", "tem", java.util.Locale.ENGLISH))
     }
 
+    private val words = NextWords(java.io.File("src/main/assets/next_words_pt.txt").readLines().asSequence())
+
+    @Test fun knowsWhatFollows() {
+        assertEquals("bem", words.after("Tudo").first().first)
+        assertEquals("dia", words.after("bom").first().first)
+        assertTrue(words.after("carteira").isNotEmpty())
+        assertEquals(words.after("você"), words.after("vc"))
+        assertTrue(words.after("xqzwk").isEmpty())
+        assertEquals(null, NextWords.mix("xqzwk", null, emptyList(), emptyList()))
+    }
+
+    @Test fun theSentenceAndThePersonCount() {
+        fun after(previous: String, word: String, personal: List<String> = emptyList()) =
+            NextWords.mix(word, letters.after(word), words.after(previous), personal)!!
+        assertTrue(after("bom", "")['d']!! < letters.after("")!!['d']!!)
+        assertTrue(after("bom", "di")['a']!! <= 1)
+        // a learned name that no list knows
+        assertTrue('x' !in after("bom", "ur") && after("bom", "ur", listOf("urxal"))['x']!! <= 2)
+    }
+
     @Test fun exerciseNeverBlocksOtherApps() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         TouchLearner.startExercise("oi")
@@ -138,22 +158,26 @@ class ToqueTest {
             "acho que vou chegar tarde do trabalho mas te aviso quando sair qualquer coisa a gente marca outro dia " +
             "vc viu o que aconteceu ontem fiquei chocada ne tbm to cansada kkkk blz ate mais ")
         val model = TouchModel()
-        var plain = 0; var helped = 0; var spoiled = 0
+        var plain = 0; var helped = 0; var sentence = 0; var spoiled = 0
         repeat(40) {
-            var word = ""
+            var word = ""; var previous = NextWords.START
             for (c in text) {
                 val a = area(c)
                 val x = (a.left + a.right) / 2 + (random.nextGaussian() * 27).toInt()
                 val y = (a.top + a.bottom) / 2 + (random.nextGaussian() * 38).toInt()
                 val before = model.pick(areas, x, y)?.letter == c
-                val after = model.pick(areas, x, y, letters.after(word))?.letter == c
+                val next = letters.after(word)
                 if (!before) plain++
-                if (!after) helped++
-                if (before && !after) spoiled++
-                word = if (c == ' ') "" else word + c
+                if (model.pick(areas, x, y, next)?.letter != c) helped++
+                if (model.pick(areas, x, y, NextWords.mix(word, next, words.after(previous), emptyList()))?.letter != c) {
+                    sentence++
+                    if (before) spoiled++
+                }
+                if (c == ' ') { previous = word; word = "" } else word += c
             }
         }
-        println("expect: $plain -> $helped, spoiled $spoiled of ${text.length * 40}")
+        println("expect: $plain -> $helped -> $sentence, spoiled $spoiled of ${text.length * 40}")
+        assertTrue(sentence < helped, "$helped -> $sentence")
         assertTrue(helped < plain * 0.75, "$plain -> $helped")
     }
 }

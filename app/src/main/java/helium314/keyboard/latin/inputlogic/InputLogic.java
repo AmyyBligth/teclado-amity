@@ -1893,6 +1893,16 @@ public final class InputLogic {
         return Character.isLetterOrDigit(mConnection.getCodePointBeforeCursor()) ? null : "";
     }
 
+    /** The word before the current one, "^" at the start of a sentence, null if unknown. */
+    @Nullable
+    public String getPreviousWord(final SettingsValues settingsValues) {
+        final NgramContext context = mConnection.getNgramContextFromNthPreviousWord(
+                settingsValues.mSpacingAndPunctuations, mWordComposer.isComposingWord() ? 2 : 1);
+        if (context.isBeginningOfSentenceContext()) return "^";
+        final CharSequence word = context.getNthPrevWord(1);
+        return word == null ? null : word.toString();
+    }
+
     private void revertCommit(final InputTransaction inputTransaction) {
         TouchLearner.onCorrectionUndone();
         final CharSequence originallyTypedWord = mLastComposedWord.mTypedWord;

@@ -11,10 +11,18 @@ class KeyArea(val letter: Char, val left: Int, val top: Int, val right: Int, val
     /** How far the point is from this area, negative when inside. */
     fun distance(x: Float, y: Float) = max(max(left - x, x - right), max(top - y, y - bottom))
 
+    /** How far off the middle, squared, in units of the usual spread. The space bar is hit anywhere along its width. */
+    fun spread(x: Float, y: Float, width: Int): Float {
+        val half = width / 2f
+        val offX = max(max(left + half - x, x - (right - half)), 0f) / (width * 0.31f)
+        val offY = (y - (top + bottom) / 2f) / ((bottom - top) * 0.25f)
+        return (offX * offX + offY * offY) / 2
+    }
+
     /** Who hits the very middle means this key, however unusual the word. */
     fun isMiddle(x: Int, y: Int, width: Int): Boolean {
-        val sideX = (right - left) / 2f - width * 0.14f
-        val sideY = (bottom - top) * 0.32f
+        val sideX = (right - left) / 2f - width * 0.26f
+        val sideY = (bottom - top) * 0.24f
         return x > left + sideX && x < right - sideX && y > top + sideY && y < bottom - sideY
     }
 }
@@ -72,13 +80,15 @@ class TouchModel {
      */
     fun pick(areas: List<KeyArea>, x: Int, y: Int, next: Map<Char, Int>? = null): KeyArea? {
         if (areas.isEmpty()) return null
+        fun x(area: KeyArea) = x - offset(area.letter).x * (area.right - area.left)
+        fun y(area: KeyArea) = y - offset(area.letter).y * (area.bottom - area.top)
+        if (next == null) return areas.minByOrNull { it.distance(x(it), y(it)) }
         // keys are about as wide as this, the space bar is not
         val width = areas.minOf { it.right - it.left }
-        if (next != null) areas.firstOrNull { it.isMiddle(x, y, width) }?.let { return it }
+        areas.firstOrNull { it.isMiddle(x, y, width) }?.let { return it }
+        // taps spread around the middle of a key like a normal distribution, joined with the chance of the letter (Bayes)
         return areas.minByOrNull {
-            val offset = offset(it.letter)
-            val unlikely = if (next == null) 0 else min(next[it.letter] ?: MAX_LEVEL, MAX_LEVEL)
-            it.distance(x - offset.x * (it.right - it.left), y - offset.y * (it.bottom - it.top)) + unlikely * LEVEL_SIZE * width
+            it.spread(x(it), y(it), width) + LN_2 * min(next[it.letter]?.toFloat() ?: MAX_LEVEL, MAX_LEVEL)
         }
     }
 
@@ -97,9 +107,9 @@ class TouchModel {
         // the middle of a key must always give that key
         private const val LIMIT_X = 0.35f
         private const val LIMIT_Y = 0.3f
-        // the edge between two keys moves at most a fifth of a key towards the unlikely letter
-        private const val MAX_LEVEL = 5
-        private const val LEVEL_SIZE = 0.08f
+        // no letter counts as less likely than 1 %, or names and slang get hard to write
+        private const val MAX_LEVEL = 6.6f
+        private const val LN_2 = 0.6931f
 
         fun fromJson(text: String?): TouchModel {
             val model = TouchModel()

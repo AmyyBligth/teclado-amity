@@ -24,6 +24,8 @@ import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_AUTO_CORR
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_REMOVE_PREVIOUSLY_REJECTED_SUGGESTION
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.resposta.ChatWords
+import helium314.keyboard.latin.resposta.NextWords
+import helium314.keyboard.latin.resposta.TouchLearner
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.utils.AutoCorrectionUtils
@@ -82,7 +84,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val typedWordString = wordComposer.typedWord
         val resultsArePredictions = !wordComposer.isComposingWord
         val suggestionResults = if (typedWordString.isEmpty())
-                getNextWordSuggestions(ngramContext, keyboard, inputStyleIfNotPrediction, settingsValuesForSuggestion)
+                withCommonNextWords(getNextWordSuggestions(ngramContext, keyboard, inputStyleIfNotPrediction, settingsValuesForSuggestion))
             else mDictionaryFacilitator.getSuggestionResults(wordComposer.composedDataSnapshot, ngramContext, keyboard,
                 settingsValuesForSuggestion, SESSION_ID_TYPING, inputStyleIfNotPrediction)
         val trailingSingleQuotesCount = StringUtils.getTrailingSingleQuotesCount(typedWordString)
@@ -396,6 +398,25 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             false, ""), ngramContext, keyboard, settingsValuesForSuggestion, SESSION_ID_TYPING, inputStyle)
         nextWordSuggestionsCache[ngramContext] = newResults
         return newResults
+    }
+
+    /** The bundled dictionary does not know which words follow each other, so common ones are added after those learned from the user. */
+    private fun withCommonNextWords(results: SuggestionResults): SuggestionResults {
+        if (mDictionaryFacilitator.mainLocale.language != "pt") return results
+        val context = results.ngramContext
+        val previous = if (context.isBeginningOfSentenceContext) NextWords.START else context.getNthPrevWord(1)?.toString() ?: return results
+        val following = TouchLearner.words?.after(previous)?.take(6).orEmpty()
+        if (following.isEmpty()) return results
+        val (learned, other) = results.partition { it.sourceDict.mDictType != Dictionary.TYPE_MAIN }
+        val all = SuggestionResults(results.capacity, context, results.firstSuggestionExceedsConfidenceThreshold)
+        all.addAll(learned)
+        val top = learned.lastOrNull()?.score ?: other.firstOrNull()?.score?.plus(following.size + 1) ?: 1000
+        following.filter { f -> learned.none { it.word.equals(f.first, true) } }.forEachIndexed { i, f ->
+            all.add(SuggestedWordInfo(f.first, "", top - 1 - i, SuggestedWordInfo.KIND_PREDICTION, Dictionary.DICTIONARY_HARDCODED,
+                SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+        }
+        all.addAll(other.filter { o -> following.none { it.first.equals(o.word, true) } })
+        return all
     }
 
     private fun onlyMissesAccents(typed: String, suggestion: String): Boolean {

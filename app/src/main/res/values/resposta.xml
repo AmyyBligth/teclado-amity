@@ -159,7 +159,9 @@
     <string name="touch_learn" translatable="false">Aprender meu toque</string>
     <string name="touch_learn_summary" translatable="false">Percebe para que lado o dedo costuma errar e ajusta a área de cada tecla. Guarda só médias, neste celular</string>
     <string name="touch_expect" translatable="false">Prever a próxima letra</string>
-    <string name="touch_expect_summary" translatable="false">Aumenta, sem mostrar, a área das letras que devem vir depois. Quem escreve \"am\" acerta mais fácil o \"i\" e o \"o\"</string>
+    <string name="word_sources" translatable="false">De onde vêm as palavras</string>
+    <string name="word_sources_summary" translatable="false">FrequencyWords, de Hermit Dave (CC BY-SA 4.0), Top OpenSubtitles Sentences, de orgtre (CC BY 3.0), com dados de OpenSubtitles.org, e Tatoeba.org (CC BY 2.0). As listas foram adaptadas</string>
+    <string name="touch_expect_summary" translatable="false">Aumenta, sem mostrar, a área das letras que devem vir depois. Olha a palavra, a frase e o que você costuma escrever</string>
     <string name="touch_start" translatable="false">Começar o treino</string>
     <string name="touch_start_summary" translatable="false">Digite quatro frases do seu jeito, na sua velocidade</string>
     <string name="touch_forget" translatable="false">Apagar o que aprendeu do meu toque</string>

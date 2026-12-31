@@ -55,6 +55,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             if (values == null || language != "pt" || values.mInputAttributes.mIsPasswordField || !values.mInputAttributes.mIsGeneralTextInput) null
             else inputLogic.currentWord
         }
+        TouchLearner.previousWord = { inputLogic.getPreviousWord(Settings.getValues()) }
+        TouchLearner.suggestions = { inputLogic.mSuggestedWords }
     }
 
     // language slide state

@@ -13,8 +13,8 @@ android {
         applicationId = "br.teclado.resposta"
         minSdk = 23 // the API key is kept in the Android Keystore
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.8"
+        versionCode = 10
+        versionName = "0.9"
         buildConfigField("String", "GEMINI_URL", "\"https://generativelanguage.googleapis.com\"")
         buildConfigField("String", "UPDATE_URL", "\"https://raw.githubusercontent.com/AmyyBligth/teclado-amity/apk\"")
         ndk {

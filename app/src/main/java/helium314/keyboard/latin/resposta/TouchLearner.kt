@@ -8,12 +8,15 @@ import helium314.keyboard.keyboard.KeyDetector
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.PointerTracker
 import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.utils.prefs
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import kotlin.concurrent.thread
 
 /** Learns to which side the finger misses, and moves the touch area of the keys accordingly. Nothing leaves the phone. */
 object TouchLearner {
@@ -23,17 +26,26 @@ object TouchLearner {
     const val DEFAULT_EXPECT = true
     private const val PREF_MODEL = "touch_model"
     private const val SAVE_EVERY = 20
+    private val PERSONAL = listOf(Dictionary.TYPE_USER_HISTORY, Dictionary.TYPE_USER, Dictionary.TYPE_CONTACTS)
 
     private var model: TouchModel? = null
     private var enabled = DEFAULT_LEARN
     private var expect = DEFAULT_EXPECT
-    private var letters: NextLetters? = null
-    private var expectedAfter: String? = null
+    @Volatile private var letters: NextLetters? = null
+    /** Null until loaded. */
+    @Volatile var words: NextWords? = null
+        private set
+    private var loading = false
+    private var expectedAfter: Any? = null
     private var expected: Map<Char, Int>? = null
     private val nothingLearned = TouchModel()
 
     /** Tells the word being written, or null where nothing should be expected, like in passwords. */
     var currentWord: () -> String? = { null }
+    /** The word before the current one, [NextWords.START] if there is none. */
+    var previousWord: () -> String? = { null }
+    /** The suggestions on screen, among them the words learned from the user. */
+    var suggestions: () -> SuggestedWords? = { null }
     private val trail = TapTrail()
     private var pending = emptyList<Pair<Char, TouchOffset>>()
     private var unsaved = 0
@@ -52,17 +64,30 @@ object TouchLearner {
 
     private fun readExpect(context: Context) {
         expect = context.prefs().getBoolean(PREF_EXPECT, DEFAULT_EXPECT)
-        if (expect && letters == null)
-            letters = runCatching { context.assets.open("next_letters_pt.txt").bufferedReader().use { NextLetters(it.readLines().asSequence()) } }.getOrNull()
+        if (letters != null || loading) return
+        loading = true
+        val assets = context.applicationContext.assets
+        thread {
+            fun lines(file: String) = assets.open(file).bufferedReader().use { it.readLines() }.asSequence()
+            runCatching {
+                words = NextWords(lines("next_words_pt.txt"))
+                letters = NextLetters(lines("next_letters_pt.txt"))
+            }
+        }
     }
 
     private fun expectedNow(): Map<Char, Int>? {
         // while another finger is still down, its letter is not in the word yet
         if (!expect || PointerTracker.getActivePointerTrackerCount() > 1) return null
         val word = currentWord() ?: return null
-        if (word != expectedAfter) {
-            expected = letters?.after(word)
-            expectedAfter = word
+        val shown = suggestions()
+        val state = Triple(word, shown?.let { System.identityHashCode(it) }, letters != null)
+        if (state != expectedAfter) {
+            val following = previousWord()?.let { words?.after(it) } ?: emptyList()
+            val personal = shown?.suggestedWordInfoList.orEmpty()
+                .filter { it.sourceDict.mDictType in PERSONAL }.map { it.word }
+            expected = letters?.let { NextWords.mix(word, it.after(word), following, personal) }
+            expectedAfter = state
         }
         return expected
     }
