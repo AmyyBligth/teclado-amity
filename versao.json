@@ -1,8 +1,8 @@
 {
- "code": 6,
- "name": "0.5",
- "notes": "Botão de atualizar, caixa de mensagem visível, teclado mais embaixo e barra de espaço maior.",
- "file": "TecladoAmity-0.5.apk",
- "size": 22036794,
- "sha256": "acd2f6fe5fb9f74074bce730cbc426134a8b446d1896a1ddc56d65775d23334e"
+ "code": 7,
+ "name": "0.6",
+ "notes": "Três respostas por toque, campo Personagem, modelo melhor primeiro, botão para desligar a leitura e tela de teste.",
+ "file": "TecladoAmity-0.6.apk",
+ "size": 22079391,
+ "sha256": "f34bf242823273b93f363fc7cc7c5f951ff01e53e571c91eb92a8932e10c34cd"
 }
