@@ -35,6 +35,7 @@ fun MainSettingsScreen(
     onClickAi: () -> Unit,
     onClickConversations: () -> Unit,
     onClickWriting: () -> Unit,
+    onClickTouch: () -> Unit,
     onClickAbout: () -> Unit,
     onClickTextCorrection: () -> Unit,
     onClickPreferences: () -> Unit,
@@ -76,6 +77,12 @@ fun MainSettingsScreen(
                     description = stringResource(R.string.writing_learn),
                     onClick = onClickWriting,
                     icon = R.drawable.ic_settings_correction
+                ) { NextScreenIcon() }
+                Preference(
+                    name = stringResource(R.string.touch_title),
+                    description = stringResource(R.string.touch_summary),
+                    onClick = onClickTouch,
+                    icon = R.drawable.ic_settings_gesture
                 ) { NextScreenIcon() }
                 UpdatePreference()
                 Preference(
@@ -156,7 +163,7 @@ private fun PreviewScreen() {
     initPreview(LocalContext.current)
     Theme(previewDark) {
         Surface {
-            MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
         }
     }
 }

@@ -53,6 +53,7 @@ import helium314.keyboard.latin.common.StringUtilsKt;
 import helium314.keyboard.latin.common.SuggestionSpanUtilsKt;
 import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.settings.Settings;
+import helium314.keyboard.latin.resposta.TouchLearner;
 import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.settings.SpacingAndPunctuations;
 import helium314.keyboard.latin.suggestions.PunctuationSuggestions;
@@ -1883,7 +1884,17 @@ public final class InputLogic {
      *
      * @param inputTransaction The transaction in progress.
      */
+    /** The word before the cursor as typed, empty if none was started, null if unknown. */
+    @Nullable
+    public String getCurrentWord() {
+        if (mWordComposer.isBatchMode() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()) return null;
+        if (mWordComposer.isComposingWord()) return mWordComposer.getTypedWord();
+        // without a composing word, a letter right before the cursor belongs to a word that is not known here
+        return Character.isLetterOrDigit(mConnection.getCodePointBeforeCursor()) ? null : "";
+    }
+
     private void revertCommit(final InputTransaction inputTransaction) {
+        TouchLearner.onCorrectionUndone();
         final CharSequence originallyTypedWord = mLastComposedWord.mTypedWord;
         final CharSequence committedWord = mLastComposedWord.mCommittedWord;
         final String committedWordString = committedWord.toString();
@@ -2428,6 +2439,8 @@ public final class InputLogic {
         // what user typed. Note: currently this is done much later in
         // LastComposedWord#didCommitTypedWord by string equality of the remembered
         // strings.
+        if (commitType != LastComposedWord.COMMIT_TYPE_MANUAL_PICK && !mWordComposer.isBatchMode())
+            TouchLearner.onWord(mLatinIME, mWordComposer.getTypedWord(), chosenWord);
         mLastComposedWord = mWordComposer.commitWord(commitType, chosenWord, separatorString, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;

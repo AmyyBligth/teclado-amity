@@ -23,6 +23,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_AUTO_CORRECT_USING_NON_WHITE_LISTED_SUGGESTION
 import helium314.keyboard.latin.define.DecoderSpecificConstants.SHOULD_REMOVE_PREVIOUSLY_REJECTED_SUGGESTION
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.resposta.ChatWords
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.utils.AutoCorrectionUtils
@@ -253,6 +254,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 // "nao" is not a word, "não" is: short words never reach the threshold, but this is no guess
                 return true to true
             }
+            if (ChatWords.keep(consideredWord, firstSuggestion.word, mDictionaryFacilitator.currentLocale))
+                return true to false
             if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, mAutoCorrectionThreshold)) {
                 // Score is too low for autocorrect
                 // todo: maybe also do something here depending on ngram context?

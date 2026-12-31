@@ -58,7 +58,11 @@ class SuggestTest {
     }
 
     @BeforeTest fun reset() {
-        latinIME.prefs().edit { clear() }
+        latinIME.prefs().edit {
+            clear()
+            // written for HeliBoard's defaults, this keyboard corrects in every field
+            putBoolean(Settings.PREF_MORE_AUTO_CORRECTION, false)
+        }
         currentTypingLocale = Locale.ENGLISH
         tapTypingSuggestions = suggestionResults(emptyList())
         glideTypingSuggestions = suggestionResults(emptyList())

@@ -970,6 +970,7 @@ public class LatinIME extends InputMethodService implements
         super.onFinishInputView(finishingInput);
         Log.i(TAG, "onFinishInputView");
         mReplyController.onFinishInputView();
+        helium314.keyboard.latin.resposta.TouchLearner.INSTANCE.save(this);
         cleanupInternalStateForFinishInput();
     }
 

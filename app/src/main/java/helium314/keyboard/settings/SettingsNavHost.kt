@@ -34,6 +34,7 @@ import helium314.keyboard.settings.screens.TextCorrectionScreen
 import helium314.keyboard.settings.screens.ToolbarScreen
 import helium314.keyboard.settings.screens.AiScreen
 import helium314.keyboard.settings.screens.ConversationsScreen
+import helium314.keyboard.settings.screens.TouchScreen
 import helium314.keyboard.settings.screens.WritingScreen
 import helium314.keyboard.settings.screens.gesturedata.GestureDataScreen
 import helium314.keyboard.settings.screens.gesturedata.ReviewScreen
@@ -73,6 +74,7 @@ fun SettingsNavHost(
                 onClickAi = { navController.navigate(SettingsDestination.Ai) },
                 onClickConversations = { navController.navigate(SettingsDestination.Conversations) },
                 onClickWriting = { navController.navigate(SettingsDestination.Writing) },
+                onClickTouch = { navController.navigate(SettingsDestination.Touch) },
                 onClickAbout = { navController.navigate(SettingsDestination.About) },
                 onClickTextCorrection = { navController.navigate(SettingsDestination.TextCorrection) },
                 onClickPreferences = { navController.navigate(SettingsDestination.Preferences) },
@@ -95,6 +97,9 @@ fun SettingsNavHost(
         }
         composable(SettingsDestination.Writing) {
             WritingScreen(onClickBack = ::goBack)
+        }
+        composable(SettingsDestination.Touch) {
+            TouchScreen(onClickBack = ::goBack)
         }
         composable(SettingsDestination.About) {
             AboutScreen(onClickBack = ::goBack)
@@ -165,6 +170,7 @@ object SettingsDestination {
     const val Ai = "ai"
     const val Conversations = "conversations"
     const val Writing = "writing"
+    const val Touch = "touch"
     const val TextCorrection = "text_correction"
     const val Preferences = "preferences"
     const val Toolbar = "toolbar"

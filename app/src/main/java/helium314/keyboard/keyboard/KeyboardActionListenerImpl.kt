@@ -26,6 +26,7 @@ import helium314.keyboard.latin.common.WordBreakIterator
 import helium314.keyboard.latin.common.combiningRange
 import helium314.keyboard.latin.common.stepsToCharCount
 import helium314.keyboard.latin.inputlogic.InputLogic
+import helium314.keyboard.latin.resposta.TouchLearner
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.BackgroundGatheringCache
 import helium314.keyboard.latin.utils.GestureDataGatheringSettings
@@ -46,6 +47,15 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
     private val settings = Settings.getInstance()
     private val audioAndHapticFeedbackManager = AudioAndHapticFeedbackManager.getInstance()
+
+    init {
+        TouchLearner.currentWord = {
+            val values = Settings.getValues()
+            val language = RichInputMethodManager.getInstance().currentSubtypeLocale.language
+            if (values == null || language != "pt" || values.mInputAttributes.mIsPasswordField || !values.mInputAttributes.mIsGeneralTextInput) null
+            else inputLogic.currentWord
+        }
+    }
 
     // language slide state
     private var initialSubtype: InputMethodSubtype? = null
@@ -135,11 +145,16 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         if (Settings.getValues().mIsLocked && KeyCode.isIsBlockedWhenLocked(primaryCode))
             return
         val mkv = keyboardSwitcher.mainKeyboardView
+        val touchX = mkv?.getKeyX(x) ?: Constants.NOT_A_COORDINATE
+        val touchY = mkv?.getKeyY(y) ?: Constants.NOT_A_COORDINATE
+        if (TouchLearner.onTap(latinIME, latinIME.currentInputEditorInfo?.packageName, mkv?.keyboard, primaryCode, touchX, touchY))
+            return
+        val (keyX, keyY) = TouchLearner.centered(mkv?.keyboard, primaryCode, touchX, touchY)
 
         // checking if the character is a combining accent
         val event = if (primaryCode in combiningRange) { // todo: should this be done later, maybe in inputLogic?
             Event.createSoftwareDeadEvent(primaryCode, 0, metaState,
-                mkv?.getKeyX(x) ?: Constants.NOT_A_COORDINATE, mkv?.getKeyY(y) ?: Constants.NOT_A_COORDINATE, null)
+                keyX, keyY, null)
         } else {
             // todo:
             //  setting meta shift should only be done for arrow and similar cursor movement keys
@@ -148,9 +163,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 //                Event.createSoftwareKeypressEvent(primaryCode, metaState or KeyEvent.META_SHIFT_ON, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
 //            else Event.createSoftwareKeypressEvent(primaryCode, metaState, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
             Event.createSoftwareKeypressEvent(primaryCode, metaState,
-                mkv?.getKeyX(x) ?: Constants.NOT_A_COORDINATE, mkv?.getKeyY(y) ?: Constants.NOT_A_COORDINATE, isKeyRepeat)
+                keyX, keyY, isKeyRepeat)
         }
         latinIME.onEvent(event)
+        TouchLearner.afterTap(primaryCode)
         metaAfterCodeInput(primaryCode)
     }
 

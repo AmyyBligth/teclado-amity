@@ -154,4 +154,32 @@
         <item>Consegue fazer por metade do preço?</item>
         <item>Pode me ligar agora?</item>
     </string-array>
+    <string name="touch_title" translatable="false">Acertar mais as teclas</string>
+    <string name="touch_summary" translatable="false">Treino de um minuto e ajuste ao seu dedo</string>
+    <string name="touch_learn" translatable="false">Aprender meu toque</string>
+    <string name="touch_learn_summary" translatable="false">Percebe para que lado o dedo costuma errar e ajusta a área de cada tecla. Guarda só médias, neste celular</string>
+    <string name="touch_expect" translatable="false">Prever a próxima letra</string>
+    <string name="touch_expect_summary" translatable="false">Aumenta, sem mostrar, a área das letras que devem vir depois. Quem escreve \"am\" acerta mais fácil o \"i\" e o \"o\"</string>
+    <string name="touch_start" translatable="false">Começar o treino</string>
+    <string name="touch_start_summary" translatable="false">Digite quatro frases do seu jeito, na sua velocidade</string>
+    <string name="touch_forget" translatable="false">Apagar o que aprendeu do meu toque</string>
+    <string name="touch_forget_confirm" translatable="false">Apagar o que o teclado aprendeu do seu toque?</string>
+    <string name="touch_help" translatable="false">Digite sem mirar demais. Se errar, siga em frente: o erro é o que ensina.</string>
+    <string name="touch_step" translatable="false">Frase %1$d de %2$d</string>
+    <string name="touch_done" translatable="false">Pronto, o teclado já se ajustou ao seu dedo.</string>
+    <string name="touch_none" translatable="false">Ainda não aprendi seu toque.</string>
+    <string name="touch_centered" translatable="false">Seu dedo cai quase no centro das teclas.</string>
+    <string name="touch_tendency" translatable="false">Seu dedo costuma cair um pouco %s. As teclas já compensam isso.</string>
+    <string name="touch_left" translatable="false">para a esquerda</string>
+    <string name="touch_right" translatable="false">para a direita</string>
+    <string name="touch_up" translatable="false">para cima</string>
+    <string name="touch_down" translatable="false">para baixo</string>
+    <string name="touch_and" translatable="false">%1$s e %2$s</string>
+    <!-- no accents: each letter here is one tap -->
+    <string-array name="touch_sentences" translatable="false">
+        <item>hoje vou fazer um bolo de queijo</item>
+        <item>quando chegar me avisa por favor</item>
+        <item>deixa comigo que eu levo tudo</item>
+        <item>a gente se fala depois do banho</item>
+    </string-array>
 </resources>

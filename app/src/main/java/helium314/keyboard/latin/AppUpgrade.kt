@@ -82,7 +82,9 @@ fun transferOldPinnedClips(context: Context) {
 private object AppUpgrade {
     fun onUpgrade(context: Context) {
         val prefs = context.prefs()
-        val oldVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
+        val storedVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
+        // this app counts its versions from 1, but started with the settings of HeliBoard 4301
+        val oldVersion = if (storedVersion in 1..999) HELIBOARD_BASE + storedVersion else storedVersion
         if (oldVersion == 0) {
             // fresh install -> no need to upgrade, as this does things like keeping old defaults which is on wanted on actual upgrade
             prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
@@ -716,10 +718,21 @@ private object AppUpgrade {
                 }
             }
         }
+        if (storedVersion in 1..8) {
+            // until 0.7 each update ran HeliBoard's old conversions and made the gaps between the keys wider
+            prefs.edit {
+                listOf(1.75f, 1.1f, 1.75f, 1.1f).forEachIndexed { i, wrong ->
+                    val key = createPrefKeyForBooleanSettings(Settings.PREF_KEY_GAP_SCALE_PREFIX, i, 2)
+                    if (prefs.getFloat(key, 0f) == wrong) remove(key)
+                }
+            }
+        }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
     }
+
+    private const val HELIBOARD_BASE = 4301
 
     // old variant for old folder structure
     private fun getCustomLayoutFile(layoutName: String, context: Context): File =
