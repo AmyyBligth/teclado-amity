@@ -61,6 +61,7 @@ fun AiScreen(onClickBack: () -> Unit) {
     var pickModel by remember { mutableStateOf(false) }
     var editExamples by remember { mutableStateOf<ReplyMode?>(null) }
     var editPersona by remember { mutableStateOf(false) }
+    var editAbout by remember { mutableStateOf(false) }
     var showTest by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf<String?>(null) }
 
@@ -123,6 +124,12 @@ fun AiScreen(onClickBack: () -> Unit) {
                     ?: stringResource(R.string.ai_persona_summary),
                 onClick = { editPersona = true }
             )
+            Preference(
+                name = stringResource(R.string.ai_about),
+                description = remember(editAbout) { AiSettings.about(ctx).lineSequence().firstOrNull { it.isNotBlank() } }
+                    ?: stringResource(R.string.ai_about_summary),
+                onClick = { editAbout = true }
+            )
             ReplyMode.entries.forEach { mode ->
                 Preference(
                     name = stringResource(R.string.ai_examples_mode, stringResource(mode.label)),
@@ -174,6 +181,16 @@ fun AiScreen(onClickBack: () -> Unit) {
             title = { Text(stringResource(R.string.ai_persona)) },
             description = { Text(stringResource(R.string.ai_persona_help)) },
             initialText = AiSettings.persona(ctx),
+            singleLine = false,
+            checkTextValid = { it.length <= 6000 }
+        )
+    if (editAbout)
+        TextInputDialog(
+            onDismissRequest = { editAbout = false },
+            onConfirmed = { ctx.prefs().edit { putString(AiSettings.PREF_ABOUT, it.trim()) } },
+            title = { Text(stringResource(R.string.ai_about)) },
+            description = { Text(stringResource(R.string.ai_about_help)) },
+            initialText = AiSettings.about(ctx),
             singleLine = false,
             checkTextValid = { it.length <= 6000 }
         )

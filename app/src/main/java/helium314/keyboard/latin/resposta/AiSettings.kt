@@ -10,7 +10,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** [thinking] is the lowest level each model accepts: a chat reply should come fast */
+/** [thinking] is the lowest level each model accepts, for what has to be fast */
 enum class AiModel(val id: String, val label: Int, val thinking: String) {
     FLASH_LITE_35("gemini-3.5-flash-lite", R.string.ai_model_35_lite, "minimal"),
     FLASH_LITE_31("gemini-3.1-flash-lite", R.string.ai_model_31_lite, "minimal"),
@@ -22,6 +22,7 @@ enum class AiModel(val id: String, val label: Int, val thinking: String) {
 object AiSettings {
     const val PREF_MODEL = "resposta_ai_model_2" // the older key was chosen when nothing was automatic
     const val PREF_PERSONA = "resposta_persona"
+    const val PREF_ABOUT = "resposta_about"
     const val PREF_SEND_LEARNED = "resposta_send_learned"
     const val DEFAULT_SEND_LEARNED = false
     private const val PREF_COUNT_DAY = "resposta_count_day"
@@ -59,6 +60,9 @@ object AiSettings {
     /** who the user is and how they talk, written by them, only on this phone and in what is sent for a reply */
     fun persona(context: Context) = context.prefs().getString(PREF_PERSONA, null).orEmpty()
 
+    /** facts and opinions of the user that a reply may use, written by them */
+    fun about(context: Context) = context.prefs().getString(PREF_ABOUT, null).orEmpty()
+
     fun examplesKey(mode: ReplyMode) = "resposta_examples_" + mode.name.lowercase(Locale.US)
 
     fun defaultExamples(context: Context, mode: ReplyMode) = context.getString(
@@ -79,9 +83,18 @@ object AiSettings {
 
     /** only what the user allowed to leave the phone */
     fun learnedToSend(context: Context, mode: ReplyMode): List<String> {
-        if (!context.prefs().getBoolean(PREF_SEND_LEARNED, DEFAULT_SEND_LEARNED)) return emptyList()
-        return WritingMemory.all(context).filter { it.mode == mode.name }.takeLast(MAX_LEARNED).map { it.text }
+        if (!maySendLearned(context)) return emptyList()
+        return WritingMemory.all(context).filter { it.mode == mode.name && it.suggested == null }.takeLast(MAX_LEARNED).map { it.text }
     }
+
+    /** replies the user changed before sending, only if they may leave the phone */
+    fun correctionsToSend(context: Context, mode: ReplyMode): List<Correction> {
+        if (!maySendLearned(context)) return emptyList()
+        return WritingMemory.all(context).filter { it.mode == mode.name }
+            .mapNotNull { message -> message.suggested?.let { Correction(it, message.text) } }.takeLast(MAX_CORRECTIONS)
+    }
+
+    private fun maySendLearned(context: Context) = context.prefs().getBoolean(PREF_SEND_LEARNED, DEFAULT_SEND_LEARNED)
 
     // Google resets the daily limit at midnight in California
     private fun googleDay() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -98,4 +111,5 @@ object AiSettings {
     }
 
     private const val MAX_LEARNED = 15
+    private const val MAX_CORRECTIONS = 12
 }

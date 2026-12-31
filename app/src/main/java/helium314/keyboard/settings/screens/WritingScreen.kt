@@ -61,6 +61,7 @@ fun WritingScreen(onClickBack: () -> Unit) {
             items(messages) { message ->
                 Column(Modifier.fillMaxWidth().clickable { toRemove = message }.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     Text(message.text)
+                    message.suggested?.let { Text(stringResource(R.string.writing_corrected, it), style = MaterialTheme.typography.bodySmall) }
                     val mode = ReplyMode.entries.firstOrNull { it.name == message.mode }
                     if (mode != null) Text(stringResource(mode.label), style = MaterialTheme.typography.bodySmall)
                 }

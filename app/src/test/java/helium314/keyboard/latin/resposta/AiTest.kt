@@ -104,7 +104,7 @@ class AiTest {
         val context = RuntimeEnvironment.getApplication()
         WritingMemory.add(context, "tô indo agora", ReplyMode.PROXIMOS)
         assertEquals(emptyList(), AiSettings.learnedToSend(context, ReplyMode.PROXIMOS))
-        val prompt = AiWriter.replyInstructions(ReplyMode.PROXIMOS, "", "", AiSettings.learnedToSend(context, ReplyMode.PROXIMOS))
+        val prompt = AiWriter.replyInstructions(ReplyMode.PROXIMOS, "", "", "", AiSettings.learnedToSend(context, ReplyMode.PROXIMOS))
         assertFalse("tô indo agora" in prompt)
         assertTrue("\"tu\"" in prompt)
     }
@@ -119,8 +119,8 @@ class AiTest {
     }
 
     @Test fun personaIsSentOnlyIfWritten() {
-        assertFalse("<personagem>" in AiWriter.replyInstructions(ReplyMode.PROXIMOS, " ", "", emptyList()))
-        assertTrue("<personagem>\nfala pouco\n</personagem>" in AiWriter.replyInstructions(ReplyMode.CLIENTES, "fala pouco", "", emptyList()))
+        assertFalse("<personagem>" in AiWriter.replyInstructions(ReplyMode.PROXIMOS, " ", "", "", emptyList()))
+        assertTrue("<personagem>\nfala pouco\n</personagem>" in AiWriter.replyInstructions(ReplyMode.CLIENTES, "fala pouco", "", "", emptyList()))
     }
 
     @Test fun answerFormatIsAskedFor() {
@@ -157,5 +157,62 @@ class AiTest {
         prefs.edit().putString(Settings.PREF_TOOLBAR_KEYS, "CLIPBOARD:true|SETTINGS:true|TRANSLATE:true").commit()
         upgradeToolbarPrefs(prefs)
         assertEquals(listOf(ToolbarKey.CLIPBOARD, ToolbarKey.READ_SCREEN, ToolbarKey.SETTINGS, ToolbarKey.TRANSLATE), getEnabledToolbarKeys(prefs))
+    }
+
+    @Test fun factsAreSentOnlyIfWritten() {
+        val close = AiWriter.replyInstructions(ReplyMode.PROXIMOS, "", "gosta de chuva", "Chegou: oi | Ela: Certo", emptyList())
+        assertTrue("<sobre_ela>\ngosta de chuva\n</sobre_ela>" in close && "Chegou: oi | Ela: Certo" in close)
+        assertFalse("</sobre_ela>" in AiWriter.replyInstructions(ReplyMode.PROXIMOS, "", " ", "", emptyList()))
+        assertTrue("nada de vida pessoal" in AiWriter.replyInstructions(ReplyMode.CLIENTES, "", "gosta de chuva", "", emptyList()))
+        assertEquals("Certo", AiWriter.cleanReply("Ela: Certo"))
+    }
+
+    @Test fun correctionsNeedPermission() {
+        val context = RuntimeEnvironment.getApplication()
+        WritingMemory.clear(context)
+        WritingMemory.add(context, "Vou sim", ReplyMode.PROXIMOS, "Certo, eu vou com certeza")
+        WritingMemory.add(context, "Fica 80", ReplyMode.PROXIMOS, "Fica [valor]")
+        WritingMemory.add(context, "tô indo", ReplyMode.PROXIMOS)
+        assertEquals(emptyList(), AiSettings.correctionsToSend(context, ReplyMode.PROXIMOS))
+        context.prefs().edit().putBoolean(AiSettings.PREF_SEND_LEARNED, true).commit()
+        val corrections = AiSettings.correctionsToSend(context, ReplyMode.PROXIMOS)
+        assertEquals(listOf(Correction("Certo, eu vou com certeza", "Vou sim")), corrections)
+        assertEquals(emptyList(), AiSettings.correctionsToSend(context, ReplyMode.CLIENTES))
+        assertEquals(listOf("Fica 80", "tô indo"), AiSettings.learnedToSend(context, ReplyMode.PROXIMOS))
+        assertTrue("Você: Certo, eu vou com certeza | Ela enviou: Vou sim" in
+            AiWriter.replyInstructions(ReplyMode.PROXIMOS, "", "", "", emptyList(), corrections))
+        WritingMemory.clear(context)
+    }
+
+    @Test fun onlyFillingGapsIsNoCorrection() {
+        assertFalse(WritingMemory.isCorrection("Certo, fica [valor] (sem frete)", "Certo, fica 80 (sem frete)"))
+        assertFalse(WritingMemory.isCorrection("[hora] eu vou", "Às 8 eu vou"))
+        assertTrue(WritingMemory.isCorrection("Certo, fica [valor]", "Fica 80"))
+    }
+
+    @Test fun oldStoredMessagesAreStillRead() {
+        assertEquals(SentMessage("oi", "PROXIMOS", 1), Json.decodeFromString<SentMessage>("""{"text":"oi","mode":"PROXIMOS","time":1}"""))
+    }
+
+    @Test fun unknownThinkingLevelIsAskedAgainWithLess() {
+        val levels = mutableListOf<String>()
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            val level = Regex("\"thinkingLevel\":\"(\\w+)\"").find(exchange.requestBody.readBytes().decodeToString())!!.groupValues[1]
+            levels += level
+            val answer = if (level == "medium") """{"error":{"code":400,"message":"Thinking level MEDIUM is not supported"}}"""
+                else """{"candidates":[{"content":{"parts":[{"text":"oi"}]},"finishReason":"STOP"}]}"""
+            exchange.sendResponseHeaders(if (level == "medium") 400 else 200, answer.length.toLong())
+            exchange.responseBody.use { it.write(answer.encodeToByteArray()) }
+        }
+        server.start()
+        try {
+            assertEquals("oi", runBlocking { withTimeout(10_000) {
+                GeminiClient.ask("http://127.0.0.1:${server.address.port}", "k", AiModel.FLASH_38, "a", "b", thinking = "medium")
+            } })
+            assertEquals(listOf("medium", "low"), levels)
+        } finally {
+            server.stop(0)
+        }
     }
 }

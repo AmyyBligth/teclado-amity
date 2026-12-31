@@ -35,6 +35,7 @@ enum class AiProblem(val message: Int) {
     MODEL(R.string.ai_problem_model),
     BLOCKED(R.string.ai_problem_blocked),
     OFFLINE(R.string.ai_problem_offline),
+    THINKING(R.string.resposta_failed), // the model does not know the thinking level
     OTHER(R.string.resposta_failed),
 }
 
@@ -47,20 +48,24 @@ class AiException(val problem: AiProblem, val isForToday: Boolean = false) : Exc
  */
 object GeminiClient {
     private const val CONNECT_TIMEOUT = 10_000
-    private const val READ_TIMEOUT = 40_000
-    private const val READ_TIMEOUT_WITH_FALLBACK = 25_000
+    private const val READ_TIMEOUT = 60_000
+    private const val READ_TIMEOUT_WITH_FALLBACK = 35_000
 
-    /** Asks the [models] in order, going to the next one only if one can't answer now. */
+    /**
+     * Asks the [models] in order, going to the next one only if one can't answer now.
+     * @param thinking how much to think, null for as little as possible
+     */
     suspend fun ask(
         context: Context, models: List<AiModel>, instructions: String, message: String, schema: JsonElement? = null,
-        baseUrl: String = BuildConfig.GEMINI_URL
+        thinking: String? = null, baseUrl: String = BuildConfig.GEMINI_URL
     ): Answer {
         val key = ApiKeyStore.read(context) ?: throw AiException(AiProblem.NO_KEY)
         models.forEachIndexed { i, model ->
             val isLast = i == models.lastIndex
             AiSettings.countRequest(context)
             try {
-                return Answer(ask(baseUrl, key, model, instructions, message, schema, if (isLast) READ_TIMEOUT else READ_TIMEOUT_WITH_FALLBACK), model)
+                val timeout = if (isLast) READ_TIMEOUT else READ_TIMEOUT_WITH_FALLBACK
+                return Answer(ask(baseUrl, key, model, instructions, message, schema, timeout, thinking ?: model.thinking), model)
             } catch (e: AiException) {
                 if (e.isForToday) AiSettings.skipToday(context, model)
                 if (isLast || e.problem !in NEXT_MAY_WORK) throw e
@@ -75,14 +80,21 @@ object GeminiClient {
 
     suspend fun ask(
         baseUrl: String, key: String, model: AiModel, instructions: String, message: String,
-        schema: JsonElement? = null, readTimeout: Int = READ_TIMEOUT
-    ): String =
+        schema: JsonElement? = null, readTimeout: Int = READ_TIMEOUT, thinking: String = model.thinking
+    ): String = try {
+        send(baseUrl, key, model, body(model, instructions, message, schema, thinking), readTimeout)
+    } catch (e: AiException) {
+        if (e.problem != AiProblem.THINKING || thinking == model.thinking) throw e
+        send(baseUrl, key, model, body(model, instructions, message, schema), readTimeout)
+    }
+
+    private suspend fun send(baseUrl: String, key: String, model: AiModel, body: String, readTimeout: Int): String =
         suspendCancellableCoroutine { continuation ->
             val connection = URL("$baseUrl/v1beta/models/${model.id}:generateContent").openConnection() as HttpURLConnection
             continuation.invokeOnCancellation { Dispatchers.IO.asExecutor().execute { connection.disconnect() } }
             Dispatchers.IO.asExecutor().execute {
                 try {
-                    val answer = request(connection, key, body(model, instructions, message, schema), readTimeout)
+                    val answer = request(connection, key, body, readTimeout)
                     if (continuation.isActive) continuation.resume(answer)
                 } catch (e: Exception) {
                     val problem = when (e) {
@@ -126,10 +138,11 @@ object GeminiClient {
         status == 429 -> AiProblem.LIMIT
         status == 404 -> AiProblem.MODEL
         status >= 500 -> AiProblem.BUSY
+        status == 400 && body.contains("thinking", ignoreCase = true) -> AiProblem.THINKING
         else -> AiProblem.OTHER
     }
 
-    fun body(model: AiModel, instructions: String, message: String, schema: JsonElement? = null) = buildJsonObject {
+    fun body(model: AiModel, instructions: String, message: String, schema: JsonElement? = null, thinking: String = model.thinking) = buildJsonObject {
         putJsonObject("systemInstruction") { putJsonArray("parts") { addJsonObject { put("text", instructions) } } }
         putJsonArray("contents") {
             addJsonObject {
@@ -138,7 +151,7 @@ object GeminiClient {
             }
         }
         putJsonObject("generationConfig") {
-            putJsonObject("thinkingConfig") { put("thinkingLevel", model.thinking) }
+            putJsonObject("thinkingConfig") { put("thinkingLevel", thinking) }
             if (schema != null) {
                 put("responseMimeType", "application/json")
                 put("responseJsonSchema", schema)

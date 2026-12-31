@@ -39,7 +39,8 @@ class ReplyController(private val ime: LatinIME) {
 
     private val detector = SentMessageDetector { text ->
         // an untouched reply is the machine's writing, not the user's
-        if (mayLearn() && text.trim() != insertedReply?.trim() && !translatedField) WritingMemory.add(ime, text, mode)
+        if (mayLearn() && text.trim() != insertedReply?.trim() && !translatedField)
+            WritingMemory.add(ime, text, mode, insertedReply?.takeUnless { isTranslation })
         if (mayKeepConversation()) keepConversation(text)
         forgetReply()
         replies = null
@@ -336,6 +337,6 @@ class ReplyController(private val ime: LatinIME) {
         private const val MAX_COPY_AGE = 3 * 60_000L
         private val SENT_DELAYS = longArrayOf(700, 1500)
         private const val MAX_FIELD = 5000
-        private val GAP = Regex("\\[[^\\[\\]\\n]{1,40}]")
+        val GAP = Regex("\\[[^\\[\\]\\n]{1,40}]")
     }
 }

@@ -10,7 +10,10 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 @Serializable
-data class SentMessage(val text: String, val mode: String, val time: Long)
+data class SentMessage(val text: String, val mode: String, val time: Long, val suggested: String? = null)
+
+/** [suggested] by the AI, [sent] is what the user made of it */
+data class Correction(val suggested: String, val sent: String)
 
 /** Messages the user sent, kept only inside the app's private storage, so replies can follow their writing. */
 object WritingMemory {
@@ -45,6 +48,12 @@ object WritingMemory {
         return trimmed.length in 2..MAX_LENGTH && trimmed.any { it.isLetter() } && privatePatterns.none { it.containsMatchIn(trimmed) }
     }
 
+    /** filling in a gap says nothing about how the user writes */
+    fun isCorrection(suggested: String, sent: String): Boolean {
+        val withGapsFilled = suggested.split(ReplyController.GAP).joinToString("[\\s\\S]*") { Regex.escape(it) }
+        return !Regex(withGapsFilled).matches(sent)
+    }
+
     @Synchronized
     fun all(context: Context): List<SentMessage> {
         cache?.let { return it }
@@ -60,10 +69,12 @@ object WritingMemory {
         return loaded
     }
 
+    /** @param suggested the reply of the AI that the user changed into [text] */
     @Synchronized
-    fun add(context: Context, text: String, mode: ReplyMode) {
+    fun add(context: Context, text: String, mode: ReplyMode, suggested: String? = null) {
         if (!isEnabled(context) || !isStorable(text)) return
-        val message = SentMessage(text.trim(), mode.name, System.currentTimeMillis())
+        val message = SentMessage(text.trim(), mode.name, System.currentTimeMillis(),
+            suggested?.trim()?.takeIf { isCorrection(it, text.trim()) && isStorable(it) })
         // a repeated "ok" should not push out more useful messages
         save(context, all(context).filterNot { it.text == message.text && it.mode == message.mode } + message)
     }

@@ -44,7 +44,7 @@
     <string name="ai_title" translatable="false">Resposta com IA</string>
     <string name="ai_summary" translatable="false">Chave, modelo e exemplos de mensagens minhas</string>
     <string name="ai_warning" translatable="false">Atenção: no nível grátis, o Google pode usar os textos enviados e pessoas de lá podem ler. Não use com conversa íntima, senha ou dinheiro.</string>
-    <string name="ai_what_is_sent" translatable="false">Só vai para o Google quando você toca em Responder, em Testar ou em uma tradução: a mensagem copiada, a conversa da tela (se você ligar em Ler a conversa) ou o texto a traduzir. Nas respostas vão junto o Personagem e os exemplos abaixo. Senha, documento, telefone e e-mail são escondidos antes, mas isso pode falhar.</string>
+    <string name="ai_what_is_sent" translatable="false">Só vai para o Google quando você toca em Responder, em Testar ou em uma tradução: a mensagem copiada, a conversa da tela (se você ligar em Ler a conversa) ou o texto a traduzir. Nas respostas vão junto o Personagem, o Sobre mim e os exemplos abaixo. Senha, documento, telefone e e-mail são escondidos antes, mas isso pode falhar.</string>
     <string name="ai_key" translatable="false">Chave da API do Gemini</string>
     <string name="ai_key_none" translatable="false">Nenhuma. Toque para colar a sua</string>
     <string name="ai_key_saved" translatable="false">Guardada e criptografada neste celular. Toque para trocar</string>
@@ -64,11 +64,11 @@
     <string name="ai_used" translatable="false">Pedidos hoje neste celular: %d. O limite do dia aparece no Google AI Studio</string>
     <string name="ai_examples" translatable="false">Meu jeito de escrever</string>
     <string name="ai_examples_mode" translatable="false">Exemplos para %s</string>
-    <string name="ai_examples_help" translatable="false">Cole mensagens suas, uma por linha. Elas vão para o Google em cada resposta, então tire nomes e dados.</string>
+    <string name="ai_examples_help" translatable="false">Uma por linha. Pode ser só a sua mensagem ou o par, que ensina melhor:\n\nChegou: oi sumida | Ela: Eiii, tava enrolada\n\nElas vão para o Google em cada resposta, então tire nomes e dados.</string>
     <string name="ai_examples_close_default" translatable="false"></string>
     <string name="ai_examples_clients_default" translatable="false"></string>
-    <string name="ai_send_learned" translatable="false">Mandar também minhas mensagens guardadas</string>
-    <string name="ai_send_learned_summary" translatable="false">As 15 últimas de Minha escrita vão junto para o Google, para imitar melhor. Desligado, elas não saem do celular</string>
+    <string name="ai_send_learned" translatable="false">Aprender com o que eu envio e corrijo</string>
+    <string name="ai_send_learned_summary" translatable="false">As 15 últimas de Minha escrita e as 12 últimas respostas que você mudou antes de enviar vão junto para o Google. É assim que ele aprende com você. Desligado, elas não saem do celular</string>
     <string name="ai_problem_no_key" translatable="false">Falta a chave da API, coloque em Resposta com IA</string>
     <string name="ai_problem_bad_key" translatable="false">O Google não aceitou a chave, confira nas configurações</string>
     <string name="ai_problem_limit" translatable="false">Limite grátis atingido. Espere um pouco e tente de novo</string>
@@ -128,6 +128,10 @@
     <string name="ai_persona" translatable="false">Personagem</string>
     <string name="ai_persona_summary" translatable="false">Vazio. Toque para escrever quem você é e como fala</string>
     <string name="ai_persona_help" translatable="false">Quem você é, como fala e o que nunca diria. Fica guardado neste celular e vai para o Google em cada resposta, então tire nomes e dados.</string>
+    <string name="ai_about" translatable="false">Sobre mim</string>
+    <string name="ai_about_summary" translatable="false">Vazio. Toque para escrever fatos e opiniões que as respostas podem usar</string>
+    <string name="ai_about_help" translatable="false">Fatos, gostos e opiniões seus, um por linha. As respostas podem contar isso para quem falar com você.\n\nVai para o Google em cada resposta e pessoas de lá podem ler. Não coloque saúde, dinheiro, endereço, senha ou coisa íntima.</string>
+    <string name="writing_corrected" translatable="false">A IA tinha escrito: %s</string>
     <string name="ai_test_help" translatable="false">Toque em uma mensagem para ver as três respostas. Cada toque gasta um pedido do dia.</string>
     <string name="ai_test_own" translatable="false">Testar com uma mensagem minha</string>
     <string name="ai_test_model" translatable="false">Escrito pelo %s</string>
