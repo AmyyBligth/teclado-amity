@@ -1,8 +1,8 @@
 {
- "code": 9,
- "name": "0.8",
- "notes": "Menos erro de toque: treino de um minuto, previsão da próxima letra, teclas mais altas, espaço no centro e correção mais forte que respeita gírias.",
- "file": "TecladoAmity-0.8.apk",
- "size": 22143879,
- "sha256": "9294536cff44572a10359317df352d3a00e9a3ac642272fd49261619442b9612"
+ "code": 10,
+ "name": "0.9",
+ "notes": "A próxima letra agora olha a frase e o seu jeito de escrever, e as sugestões completam frases comuns. Já vem tudo ligado.",
+ "file": "TecladoAmity-0.9.apk",
+ "size": 22533112,
+ "sha256": "e6db61ac43e8f9591c81e0b8c085d7ef6a939cf6530cab3b75dbc34650671d7e"
 }
