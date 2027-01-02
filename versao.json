@@ -1,8 +1,8 @@
 {
- "code": 10,
- "name": "0.9",
- "notes": "A próxima letra agora olha a frase e o seu jeito de escrever, e as sugestões completam frases comuns. Já vem tudo ligado.",
- "file": "TecladoAmity-0.9.apk",
- "size": 22533112,
- "sha256": "e6db61ac43e8f9591c81e0b8c085d7ef6a939cf6530cab3b75dbc34650671d7e"
+ "code": 11,
+ "name": "0.10",
+ "notes": "Vírgula maior, emoji menor e sem a tecla de setas. A barra de espaço fica no mesmo lugar.",
+ "file": "TecladoAmity-0.10.apk",
+ "size": 22533106,
+ "sha256": "04c15795d399f4512f955ca511c5ddba706d80892f53bf7c38f62c276e5e0e77"
 }
