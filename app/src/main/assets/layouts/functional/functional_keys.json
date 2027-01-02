@@ -7,13 +7,13 @@
   [
     { "label": "symbol_alpha", "width": 0.095 },
     { "$": "variation_selector",
-      "default":  { "label": "comma", "width": 0.075, "labelFlags": 1073741824 },
-      "email":    { "label": "@", "width": 0.075, "labelFlags": 1073741824, "groupId": 1, "type": "function" },
-      "uri":      { "label": "/", "width": 0.075, "labelFlags": 1073741824, "groupId": 1, "type": "function" }
+      "default":  { "label": "comma", "width": 0.12, "labelFlags": 1073741824 },
+      "email":    { "label": "@", "width": 0.12, "labelFlags": 1073741824, "groupId": 1, "type": "function" },
+      "uri":      { "label": "/", "width": 0.12, "labelFlags": 1073741824, "groupId": 1, "type": "function" }
     },
     { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "language_switch" }}},
-    { "$": "keyboard_state_selector", "emojiKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "emoji", "width": 0.12 }}},
-    { "$": "keyboard_state_selector", "symbols": { "label": "numpad", "width": 0.12 } },
+    { "$": "keyboard_state_selector", "emojiKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "emoji", "width": 0.075 }}},
+    { "$": "keyboard_state_selector", "symbols": { "label": "numpad", "width": 0.075 } },
     { "label": "space" },
     { "$": "keyboard_state_selector",
       "symbols": { "$": "keyboard_state_selector", "dpadKeyEnabled": { "label": "dpad" } },
