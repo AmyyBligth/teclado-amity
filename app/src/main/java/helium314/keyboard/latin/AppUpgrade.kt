@@ -727,6 +727,8 @@ private object AppUpgrade {
                 }
             }
         }
+        // until 0.9 the cursor arrows key was on and moved the space bar in the symbols layout
+        if (storedVersion in 1..10) prefs.edit { remove(Settings.PREF_SHOW_DPAD_KEY) }
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
